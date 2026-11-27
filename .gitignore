@@ -26,3 +26,4 @@ venv/
 # Source/       <- code C++
 # Bridge/       <- code Python
 local3rdsoft/
+Content/StarterContent/
