@@ -25,3 +25,4 @@ venv/
 # Config/       <- cau hinh project
 # Source/       <- code C++
 # Bridge/       <- code Python
+local3rdsoft/

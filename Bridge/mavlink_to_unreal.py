@@ -95,7 +95,7 @@ DEMO_HOLD_SEC = 5.0         # s, dung yen truoc khi ha canh
 DEMO_PITCH_MAX = 15.0       # do, goc chui mui toi da khi bay toi o toc do DEMO_SPEED (am = mui chui xuong, theo MAVLink)
 DEMO_YAW_RATE = 90.0        # deg/s, toc do quay yaw toi da khi doi huong
 DEMO_TAIL_SEC = 1.5         # s, van gui trang thai da ha canh them mot luc roi thoat
-DEFAULT_HOME = (DEMO_START[0], DEMO_START[1], 2.0)     # lat, lon, do cao mat dat (MSL)
+DEFAULT_HOME = (DEMO_START[0], DEMO_START[1], 8.0)     # lat, lon, do cao mat dat (MSL)
 
 
 class DroneState:
@@ -477,6 +477,72 @@ def run_demo(ue_addr, home):
     finally:
         sock.close()
 
+# ---------------------------------------------------------------------------
+# Che do phat lai file log .tlog (khong can SITL, khong can Mission Planner)
+# ---------------------------------------------------------------------------
+def run_replay(path, ue_addr, speed, loop, verbose=True):
+    require_pymavlink()
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    interval = 1.0 / SEND_HZ
+    seq = 0
+    print(f"[replay] Phát lại {path} (x{speed:g}) -> Unreal tại {ue_addr}. Ctrl+C để dừng.")
+
+    try:
+        while True:
+            log = mavutil.mavlink_connection(path)
+            state = DroneState()
+            seen_servo = False
+            ts0 = None
+            wall0 = time.time()
+            last_tx = 0.0
+            last_print = 0.0
+
+            while True:
+                msg = log.recv_match(blocking=False)
+                if msg is None:
+                    break                                    # het file
+                t = msg.get_type()
+                ts = getattr(msg, "_timestamp", None)
+                if t == "BAD_DATA" or ts is None:
+                    continue
+                if ts0 is None:
+                    ts0 = ts
+                target = wall0 + (ts - ts0) / speed          # luc cua thong diep nay tren dong ho that
+
+                # Cho toi thoi diem do; trong luc cho van gui lai trang thai gan nhat o SEND_HZ
+                while True:
+                    now = time.time()
+                    if state.got_position and now - last_tx >= interval:
+                        sock.sendto(state.pack(seq), ue_addr)
+                        seq += 1
+                        last_tx = now
+                    wait = target - now
+                    if wait <= 0:
+                        break
+                    if state.got_position:
+                        wait = min(wait, max(0.0, last_tx + interval - now))
+                    time.sleep(wait)
+
+                state.update(msg)
+                if t == "SERVO_OUTPUT_RAW":
+                    seen_servo = True
+                elif not seen_servo:
+                    # Log khong co PWM dong co: suy ra tu throttle de canh van quay
+                    base = int(1000 + 1000 * state.throttle) if state.armed else 1000
+                    state.motor_pwm = [base] * 4
+
+                if verbose and time.time() - last_print >= 2.0:
+                    last_print = time.time()
+                    print(f"[replay] t={ts - ts0:7.1f}s  {state.line()}")
+
+            print("[replay] Hết file log.")
+            if not loop:
+                break
+    except KeyboardInterrupt:
+        print("\n[replay] Dừng.")
+    finally:
+        sock.close()
+
 
 # ---------------------------------------------------------------------------
 # Che do that, hai chieu
@@ -686,6 +752,9 @@ def main():
                    help="Bay kich ban demo co dinh (cat canh, vong cung, ha canh), khong can Mission Planner")
     p.add_argument("--home", default=None, help="Diem xuat phat cho che do demo: lat,lon,alt (ca lo trinh dich theo diem nay)")
     p.add_argument("--scan", action="store_true", help="Chi quet cong roi thoat")
+    p.add_argument("--replay", default=None, metavar="FILE.tlog",
+                   help="Phat lai file log .tlog sang Unreal, khong can SITL")
+    p.add_argument("--speed", type=float, default=1.0, help="Toc do phat lai (1 = thoi gian thuc)")
     p.add_argument("--quiet", action="store_true", help="Khong in telemetry")
     args = p.parse_args()
 
@@ -695,6 +764,10 @@ def main():
 
     host, port = args.unreal.split(":")
     ue_addr = (host, int(port))
+
+    if args.replay:
+        run_replay(args.replay, ue_addr, max(0.01, args.speed), not args.quiet)
+        return 0
 
     if args.demo:
         home = DEFAULT_HOME

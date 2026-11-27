@@ -1,4 +1,6 @@
 @echo off
+:start
+cls
 :: Lệnh bắt buộc để hiển thị tiếng Việt có dấu
 chcp 65001 > nul
 REM ===========================================================
@@ -41,22 +43,58 @@ echo.
 echo  Chọn chế độ:
 echo    [1] Demo bay vòng tròn quanh Bách Khoa (không cần Mission Planner - dùng để kiểm tra Unreal Engine)
 echo    [2] Kết nối SITL thật  (Mission Planner phải đang chạy SIMULATION)
-echo    [3] Thoát
+echo	[3] Kết nối drone thật (đảm bảo kết nối telemetry giữa drone và Mission Planner đã được thiết lập)
+echo    [4] Chạy file log
+echo    [5] Thoát
 echo.
-set /p MODE="  Nhập 1, 2 hoặc 3: "
+set /p MODE="  Nhập 1, 2, 3, 4 hoặc 5: "
 
 if "%MODE%"=="1" goto DEMO
-if "%MODE%"=="2" goto REAL
+if "%MODE%"=="2" goto SITL
+if "%MODE%"=="3" goto REAL
+if "%MODE%"=="4" goto LOG
 goto :eof
+
+:SITL
+echo.
+python mavlink_to_unreal.py --source auto --unreal 127.0.0.1:14560
+goto END_SELECT
 
 :REAL
 echo.
-python mavlink_to_unreal.py --source auto --unreal 127.0.0.1:14560
-pause
-goto :eof
+python mavlink_to_unreal.py --source udpin:0.0.0.0:14551 --no-control
+goto END_SELECT
 
 :DEMO
 echo.
 python mavlink_to_unreal.py --demo --unreal 127.0.0.1:14560
+goto END_SELECT
+
+:LOG
+echo.
+set /p user_path="Nhập đường dẫn hoặc kéo file .tlog vào đây: "
+set "user_path=%user_path:"=%"
+if "%user_path%"=="" (
+    echo.
+    echo Bạn chưa nhập đường dẫn nào.
+    pause
+    goto LOG
+)
+if not exist "%user_path%" (
+    echo.
+    echo file log không tồn tại.
+    pause
+    goto LOG
+) else (
+    echo.
+    python mavlink_to_unreal.py --replay "%user_path%" --speed 1
+    goto END_SELECT
+)
+
+:END_SELECT
 pause
+echo.
+echo Chương trình dừng lại do lệnh dừng hoặc lỗi hệ thống.
+set /p SELECT="Bạn có muốn khởi động lại chương trình không? [y/n]: "
+if "%SELECT%"=="y" goto :start
 goto :eof

@@ -21,17 +21,16 @@ namespace DroneCam
 	// SpringArm KHONG tu scale theo actor/mesh: TargetArmLength va SocketOffset luon
 	// tinh bang don vi the gioi (cm). Mesh to gap N lan thi chi can dat CamScale = N.
 
-	static const float TPVArmLength = 800.f  ;
+	static const float TPVArmLength = 800.f;
 	static const float TPVPitch = -15.f;
-	static const FVector TPVSocketOffset = FVector(0.f, 0.f, 150.f)  ;
-	static const FVector FPVSocketOffset = FVector(15.f, 0.f, 5.f)  ;
+	static const FVector TPVSocketOffset = FVector(0.f, 0.f, 150.f);
+	static const FVector FPVSocketOffset = FVector(15.f, 0.f, 5.f);
 
-	
+
 	static void ApplyTPV(USpringArmComponent* Arm, float ArmLength, const FVector& SocketOffset, float Pitch)
 	{
 		Arm->TargetArmLength = ArmLength;
 		Arm->SocketOffset = SocketOffset;
-		Arm->bInheritYaw = true;
 		Arm->SetRelativeRotation(FRotator(Pitch, 0.f, 0.f));
 	}
 
@@ -45,10 +44,9 @@ namespace DroneCam
 	{
 		Arm->TargetArmLength = 0.f;
 		Arm->SocketOffset = SocketOffset;
-		Arm->bInheritYaw = false;
 		RecenterFPV(Arm, Owner);
 	}
-	
+
 }
 
 namespace DroneInput
@@ -90,6 +88,7 @@ ADronePawn::ADronePawn()
 	SpringArm->bInheritRoll = false;
 	SpringArm->bInheritYaw = true;
 	SpringArm->bEnableCameraLag = false;
+	SpringArm->bUsePawnControlRotation = false;
 	SpringArm->SetRelativeRotation(FRotator(-15.f, 0.f, 0.f));
 
 	AutoPossessPlayer = EAutoReceiveInput::Disabled; // Không tự động nhận input, để người chơi tự chọn
@@ -456,6 +455,48 @@ void ADronePawn::SendControl()
 }
 
 // ===========================================================================
+//  HIEN THI TELEMETRY TU mavlink_to_unreal.py
+//  Moi truong trong FDroneStatePacket (lat, lon, alt, roll/pitch/yaw, vx/vy/vz,
+//  throttle, armed, mode, motor PWM) duoc in len man hinh.
+//  Dung message key 104..109 de khong de len overlay cu (101..103, 999).
+// ===========================================================================
+static void DrawTelemetryLines(const FDroneStatePacket& P, bool bAlive)
+{
+	if (!GEngine)
+	{
+		return;
+	}
+
+	const FColor Col = bAlive ? FColor::Yellow : FColor::Red;
+
+	// Vi tri GPS
+	GEngine->AddOnScreenDebugMessage(104, 0.f, Col,
+		FString::Printf(TEXT("GPS: LAT %.7f   LON %.7f   ALT MSL %.2f m"),
+			P.Lat, P.Lon, P.AltMSL));
+
+	// Tu the (do)
+	GEngine->AddOnScreenDebugMessage(105, 0.f, Col,
+		FString::Printf(TEXT("ATT: ROLL %+.1f   PITCH %+.1f   YAW %.1f deg"),
+			P.Roll, P.Pitch, P.Yaw));
+
+	// Van toc (m/s). MAVLink GLOBAL_POSITION_INT: vx = Bac, vy = Dong, vz = XUONG (duong = dang ha).
+	const float GS = FMath::Sqrt(P.Vx * P.Vx + P.Vy * P.Vy);
+	GEngine->AddOnScreenDebugMessage(106, 0.f, Col,
+		FString::Printf(TEXT("VEL: VN %+.2f  VE %+.2f  VD %+.2f   GS %.2f  CLIMB %+.2f m/s"),
+			P.Vx, P.Vy, P.Vz, GS, -P.Vz));
+
+	// Throttle do flight controller bao ve (VFR_HUD), khong phai stick cua nguoi choi
+	GEngine->AddOnScreenDebugMessage(107, 0.f, Col,
+		FString::Printf(TEXT("FC THROTTLE: %.0f %%   (SEQ %u)"),
+			P.Throttle * 100.f, (uint32)P.Seq));
+
+	// PWM that cua 4 motor (SERVO_OUTPUT_RAW)
+	GEngine->AddOnScreenDebugMessage(108, 0.f, Col,
+		FString::Printf(TEXT("MOTOR PWM: M1 %d   M2 %d   M3 %d   M4 %d"),
+			(int32)P.MotorPwm[0], (int32)P.MotorPwm[1], (int32)P.MotorPwm[2], (int32)P.MotorPwm[3]));
+}
+
+// ===========================================================================
 //  AP DUNG TELEMETRY
 // ===========================================================================
 
@@ -487,6 +528,11 @@ void ADronePawn::ApplyTelemetry(float DeltaSeconds)
 		if (!bHasPacket)
 		{
 			bLinkAlive = false;
+			if (bShowDebugOverlay && GEngine)
+			{
+				GEngine->AddOnScreenDebugMessage(104, 0.f, FColor::Red,
+					FString::Printf(TEXT("TELEMETRY: dang cho goi tu mavlink_to_unreal.py (UDP %d)"), ListenPort));
+			}
 			return;
 		}
 		Packet = LatestPacket;
@@ -495,7 +541,12 @@ void ADronePawn::ApplyTelemetry(float DeltaSeconds)
 
 	bLinkAlive = (FPlatformTime::Seconds() - PacketTime) < 2.0;
 
-	const FVector TargetLocation = GeoToUnreal(Packet.Lon, Packet.Lat, Packet.AltMSL - 30);
+	if (bShowDebugOverlay)
+	{
+		DrawTelemetryLines(Packet, bLinkAlive);
+	}
+
+	const FVector TargetLocation = GeoToUnreal(Packet.Lon, Packet.Lat, Packet.AltMSL - 22);
 	const FRotator TargetRotation(Packet.Pitch, Packet.Yaw + YawOffsetDeg, Packet.Roll);
 
 	if (LocationInterpSpeed > KINDA_SMALL_NUMBER)
