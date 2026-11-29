@@ -546,7 +546,7 @@ void ADronePawn::ApplyTelemetry(float DeltaSeconds)
 		DrawTelemetryLines(Packet, bLinkAlive);
 	}
 
-	const FVector TargetLocation = GeoToUnreal(Packet.Lon, Packet.Lat, Packet.AltMSL - 22);
+	const FVector TargetLocation = GeoToUnreal(Packet.Lon, Packet.Lat, Packet.AltMSL -22);
 	const FRotator TargetRotation(Packet.Pitch, Packet.Yaw + YawOffsetDeg, Packet.Roll);
 
 	if (LocationInterpSpeed > KINDA_SMALL_NUMBER)
