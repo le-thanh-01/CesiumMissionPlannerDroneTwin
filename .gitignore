@@ -30,3 +30,18 @@ Content/StarterContent/
 Content/StarterContent/
 Content/StarterContent/
 Content/SM_MERGED_C7.uasset
+
+# Large Unreal Engine assets
+Content/StarterContent/
+Content/SM_MERGED_C7.uasset
+*.fbx
+*.mp4
+*.zip
+.vs/DroneTwin/v17/Browse.VC.db
+.vs/DroneTwin/v17/ipch/4be1a34d2c5c47c2.ipch
+Content/SM_MERGED_C7.uasset
+Intermediate/Build/Win64/DroneTwinEditor/Development/Engine/SharedPCH.Engine.ShadowErrors.Cpp17.h.pch
+local3rdsoft/Steam/bin/cef/cef.win64/libcef.dll
+local3rdsoft/Steam/bin/cef/cef.win7x64/libcef.dll
+local3rdsoft/Steam/package/bins_cef_win64.zip.vz.698682bc74a1ac7cbdce2e91836af132803b97be_106055291
+Saved/Autosaves/Game/SM_MERGED_C7_Auto5.uasset
