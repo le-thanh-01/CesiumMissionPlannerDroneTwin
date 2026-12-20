@@ -1,0 +1,150 @@
+Begin Object Class=/Script/UMG.CanvasPanel Name="Root"
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_0"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_2"
+   End Object
+   Begin Object Name="CanvasPanelSlot_0"
+      LayoutData=(Offsets=(Right=0.000000,Bottom=0.000000),Anchors=(Minimum=(X=0.800000,Y=0.000000),Maximum=(X=1.000000,Y=1.000000)))
+      Parent=CanvasPanel'"Root"'
+      Content=Overlay'"LogPanel"'
+   End Object
+   Begin Object Name="CanvasPanelSlot_2"
+      LayoutData=(Offsets=(Left=-77.921875,Top=104.000000,Right=64.000000,Bottom=40.000000),Anchors=(Minimum=(X=1.000000,Y=0.000000),Maximum=(X=1.000000,Y=0.000000)))
+      ZOrder=4
+      Parent=CanvasPanel'"Root"'
+      Content=Button'"ToggleButton"'
+   End Object
+   Slots(0)=CanvasPanelSlot'"CanvasPanelSlot_0"'
+   Slots(1)=CanvasPanelSlot'"CanvasPanelSlot_2"'
+   bExpandedInDesigner=True
+   DisplayLabel="Root"
+End Object
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_3"
+   WidgetName="Root"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="LogPanel"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_2"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_2"
+      Padding=(Left=14.000000,Top=56.000000,Right=10.000000,Bottom=10.000000)
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"LogPanel"'
+      Content=VerticalBox'"PanelContent"'
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"LogPanel"'
+      Content=SizeBox'"SizeBox_147"'
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"LogPanel"'
+      Content=Image'"PanelFill"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   Slots(1)=OverlaySlot'"OverlaySlot_1"'
+   Slots(2)=OverlaySlot'"OverlaySlot_2"'
+   bExpandedInDesigner=True
+   DisplayLabel="LogPanel"
+End Object
+Begin Object Class=/Script/UMG.Image Name="PanelFill"
+   ColorAndOpacity=(R=0.020000,G=0.050000,B=0.090000,A=0.600000)
+   DisplayLabel="PanelFill"
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="SizeBox_147"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_0"
+      Parent=SizeBox'"SizeBox_147"'
+      Content=Image'"PanelEdge"'
+   End Object
+   WidthOverride=2.000000
+   bOverride_WidthOverride=True
+   Slots(0)=SizeBoxSlot'"SizeBoxSlot_0"'
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="PanelEdge"
+   ColorAndOpacity=(R=0.000000,G=0.900000,B=1.000000,A=0.800000)
+   DisplayLabel="PanelEdge"
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="PanelContent"
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_2"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_0"
+   End Object
+   Begin Object Name="VerticalBoxSlot_2"
+      Size=(SizeRule=Fill)
+      Parent=VerticalBox'"PanelContent"'
+      Content=ScrollBox'"LogScroll"'
+   End Object
+   Begin Object Name="VerticalBoxSlot_1"
+      Padding=(Bottom=6.000000)
+      Parent=VerticalBox'"PanelContent"'
+      Content=SizeBox'"SizeBox_288"'
+   End Object
+   Begin Object Name="VerticalBoxSlot_0"
+      Padding=(Bottom=6.000000)
+      Parent=VerticalBox'"PanelContent"'
+      Content=TextBlock'"TitleLabel"'
+   End Object
+   Slots(0)=VerticalBoxSlot'"VerticalBoxSlot_0"'
+   Slots(1)=VerticalBoxSlot'"VerticalBoxSlot_1"'
+   Slots(2)=VerticalBoxSlot'"VerticalBoxSlot_2"'
+   bExpandedInDesigner=True
+   DisplayLabel="PanelContent"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="TitleLabel"
+   Text=NSLOCTEXT("[AFBC972E4ADB61AD910065AF2FD439A1]", "D88993DE4CC7BAE569729B9EF91A6D22", "LOG")
+   ColorAndOpacity=(SpecifiedColor=(R=0.000000,G=0.900000,B=1.000000,A=1.000000))
+   Font=(Size=16)
+   DisplayLabel="TitleLabel"
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="SizeBox_288"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_0"
+      Parent=SizeBox'"SizeBox_288"'
+      Content=Image'"Divider"'
+   End Object
+   HeightOverride=2.000000
+   bOverride_HeightOverride=True
+   Slots(0)=SizeBoxSlot'"SizeBoxSlot_0"'
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="Divider"
+   ColorAndOpacity=(R=0.000000,G=0.900000,B=1.000000,A=0.600000)
+   DisplayLabel="Divider"
+End Object
+Begin Object Class=/Script/UMG.ScrollBox Name="LogScroll"
+   ScrollbarThickness=(X=4.000000,Y=4.000000)
+   bIsVariable=True
+   DisplayLabel="LogScroll"
+End Object
+Begin Object Class=/Script/UMG.Button Name="ToggleButton"
+   Begin Object Class=/Script/UMG.ButtonSlot Name="ButtonSlot_0"
+   End Object
+   Begin Object Name="ButtonSlot_0"
+      Parent=Button'"ToggleButton"'
+      Content=TextBlock'"ToggleLabel"'
+   End Object
+   WidgetStyle=(Normal=(ImageSize=(X=64.000000,Y=40.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Toggle_normal.MI_Toggle_Normal"',DrawAs=Image),Hovered=(ImageSize=(X=64.000000,Y=40.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Toggle_Hover.MI_Toggle_Hover"',DrawAs=Image),Pressed=(ImageSize=(X=64.000000,Y=40.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Toggle_Pressed.MI_Toggle_Pressed"',DrawAs=Image))
+   Slots(0)=ButtonSlot'"ButtonSlot_0"'
+   bExpandedInDesigner=True
+   DisplayLabel="ToggleButton"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="ToggleLabel"
+   Text=NSLOCTEXT("[AFBC972E4ADB61AD910065AF2FD439A1]", "05C039B74AD5158D3113339D324D5125", "LOG")
+   ColorAndOpacity=(SpecifiedColor=(R=0.000000,G=0.900000,B=1.000000,A=1.000000))
+   Font=(Size=14)
+   Justification=Center
+   bIsVariable=True
+   DisplayLabel="ToggleLabel"
+End Object

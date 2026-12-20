@@ -1,0 +1,97 @@
+Begin Object Class=/Script/UMG.SizeBox Name="ItemRoot"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_0"
+      Parent=SizeBox'"ItemRoot"'
+      Content=Overlay'"ItemOverlay"'
+   End Object
+   HeightOverride=56.000000
+   MinDesiredHeight=56.000000
+   bOverride_HeightOverride=True
+   bOverride_MinDesiredHeight=True
+   Slots(0)=SizeBoxSlot'"SizeBoxSlot_0"'
+   bExpandedInDesigner=True
+   DisplayLabel="ItemRoot"
+End Object
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_1"
+   WidgetName="ItemRoot"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="ItemOverlay"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      Padding=(Left=44.000000,Top=4.000000,Right=30.000000,Bottom=4.000000)
+      VerticalAlignment=VAlign_Center
+      Parent=Overlay'"ItemOverlay"'
+      Content=TextBlock'"TitleText"'
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      Padding=(Left=14.000000,Right=14.000000)
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"ItemOverlay"'
+      Content=Overlay'"BarShape"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   Slots(1)=OverlaySlot'"OverlaySlot_1"'
+   bExpandedInDesigner=True
+   DisplayLabel="ItemOverlay"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="BarShape"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"BarShape"'
+      Content=SizeBox'"AccentBox"'
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"BarShape"'
+      Content=Border'"BarFill"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   Slots(1)=OverlaySlot'"OverlaySlot_1"'
+   RenderTransform=(Shear=(X=-20.000000,Y=0.000000))
+   bExpandedInDesigner=True
+   DisplayLabel="BarShape"
+End Object
+Begin Object Class=/Script/UMG.Border Name="BarFill"
+   Background=(ImageSize=(X=948.000000,Y=56.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Shape_Modebar.MI_Shape_Modebar"')
+   BrushColor=(R=0.030000,G=0.080000,B=0.130000,A=0.880000)
+   bIsVariable=True
+   DisplayLabel="BarFill"
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="AccentBox"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_0"
+      HorizontalAlignment=HAlign_Left
+      VerticalAlignment=VAlign_Top
+      Parent=SizeBox'"AccentBox"'
+      Content=Border'"BarAccent"'
+   End Object
+   WidthOverride=8.000000
+   bOverride_WidthOverride=True
+   Slots(0)=SizeBoxSlot'"SizeBoxSlot_0"'
+   bExpandedInDesigner=True
+   DisplayLabel="AccentBox"
+End Object
+Begin Object Class=/Script/UMG.Border Name="BarAccent"
+   Background=(DrawAs=Box)
+   BrushColor=(R=0.000000,G=1.000000,B=1.000000,A=0.880000)
+   bIsVariable=True
+   DisplayLabel="BarAccent"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="TitleText"
+   Text=NSLOCTEXT("UMG", "TextBlockDefaultValue", "Text Block")
+   Font=(Size=15)
+   AutoWrapText=True
+   bIsVariable=True
+   DisplayLabel="TitleText"
+End Object

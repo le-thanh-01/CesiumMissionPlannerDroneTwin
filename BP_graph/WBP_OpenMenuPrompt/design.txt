@@ -1,0 +1,139 @@
+Begin Object Class=/Script/UMG.CanvasPanel Name="Root"
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_0"
+   End Object
+   Begin Object Name="CanvasPanelSlot_0"
+      LayoutData=(Offsets=(Right=440.000000,Bottom=72.000000),Anchors=(Minimum=(X=0.500000,Y=0.500000),Maximum=(X=0.500000,Y=0.500000)),Alignment=(X=0.500000,Y=0.500000))
+      Parent=CanvasPanel'"Root"'
+      Content=Overlay'"PromptContainer"'
+   End Object
+   Slots(0)=CanvasPanelSlot'"CanvasPanelSlot_0"'
+   Visibility=HitTestInvisible
+   DisplayLabel="Root"
+End Object
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0"
+   WidgetName="Root"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="PromptContainer"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      Padding=(Left=24.000000,Right=24.000000)
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"PromptContainer"'
+      Content=HorizontalBox'"PromptRow"'
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"PromptContainer"'
+      Content=Image'"PromptBackground"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   Slots(1)=OverlaySlot'"OverlaySlot_1"'
+   bIsVariable=True
+   bExpandedInDesigner=True
+   RenderOpacity=0.000000
+   DisplayLabel="PromptContainer"
+End Object
+Begin Object Class=/Script/UMG.Image Name="PromptBackground"
+   Brush=(ImageSize=(X=440.000000,Y=72.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Prompt_Bg.MI_Prompt_Bg"')
+   DisplayLabel="PromptBackground"
+End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="PromptRow"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_2"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_0"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_2"
+      Padding=(Left=12.000000)
+      Size=(SizeRule=Fill)
+      HorizontalAlignment=HAlign_Left
+      VerticalAlignment=VAlign_Center
+      Parent=HorizontalBox'"PromptRow"'
+      Content=TextBlock'"PromptText"'
+   End Object
+   Begin Object Name="HorizontalBoxSlot_1"
+      VerticalAlignment=VAlign_Center
+      Parent=HorizontalBox'"PromptRow"'
+      Content=SizeBox'"KeycapBox"'
+   End Object
+   Begin Object Name="HorizontalBoxSlot_0"
+      Padding=(Right=12.000000)
+      VerticalAlignment=VAlign_Center
+      Parent=HorizontalBox'"PromptRow"'
+      Content=TextBlock'"PreText"'
+   End Object
+   Slots(0)=HorizontalBoxSlot'"HorizontalBoxSlot_0"'
+   Slots(1)=HorizontalBoxSlot'"HorizontalBoxSlot_1"'
+   Slots(2)=HorizontalBoxSlot'"HorizontalBoxSlot_2"'
+   bExpandedInDesigner=True
+   DisplayLabel="PromptRow"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="PreText"
+   Text=NSLOCTEXT("[42633FBB429978845CF888965CBA7092]", "4D7681FB4708B02904EF8583E559DDE2", "Nhấn")
+   ColorAndOpacity=(SpecifiedColor=(R=0.800000,G=0.950000,B=1.000000,A=1.000000))
+   Font=(Size=18)
+   bIsVariable=True
+   DisplayLabel="PreText"
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="KeycapBox"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_0"
+      Parent=SizeBox'"KeycapBox"'
+      Content=Overlay'"KeycapOverlay"'
+   End Object
+   WidthOverride=44.000000
+   HeightOverride=44.000000
+   bOverride_WidthOverride=True
+   bOverride_HeightOverride=True
+   Slots(0)=SizeBoxSlot'"SizeBoxSlot_0"'
+   bExpandedInDesigner=True
+   DisplayLabel="KeycapBox"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="KeycapOverlay"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      HorizontalAlignment=HAlign_Center
+      VerticalAlignment=VAlign_Center
+      Parent=Overlay'"KeycapOverlay"'
+      Content=TextBlock'"KeyText"'
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"KeycapOverlay"'
+      Content=Image'"KeycapImage"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   Slots(1)=OverlaySlot'"OverlaySlot_1"'
+   bExpandedInDesigner=True
+   DisplayLabel="KeycapOverlay"
+End Object
+Begin Object Class=/Script/UMG.Image Name="KeycapImage"
+   Brush=(ImageSize=(X=44.000000,Y=44.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Prompt_Keycap.MI_Prompt_Keycap"')
+   DisplayLabel="KeycapImage"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="KeyText"
+   Text=NSLOCTEXT("[42633FBB429978845CF888965CBA7092]", "22E59D66497F5ED77DA0C9B856C562DF", "F")
+   ColorAndOpacity=(SpecifiedColor=(R=0.800000,G=1.000000,B=1.000000,A=1.000000))
+   Font=(Size=26)
+   Justification=Center
+   bIsVariable=True
+   DisplayLabel="KeyText"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="PromptText"
+   Text=NSLOCTEXT("[42633FBB429978845CF888965CBA7092]", "C484648B4598CDC88BDB02A3C7832ED2", "để mở menu")
+   ColorAndOpacity=(SpecifiedColor=(R=0.800000,G=0.950000,B=1.000000,A=1.000000))
+   Font=(Size=18)
+   bIsVariable=True
+   DisplayLabel="PromptText"
+End Object

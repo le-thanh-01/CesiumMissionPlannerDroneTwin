@@ -1,0 +1,317 @@
+Begin Object Class=/Script/UMG.CanvasPanel Name="Root"
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_4"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_3"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_2"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_0"
+   End Object
+   Begin Object Name="CanvasPanelSlot_4"
+      LayoutData=(Offsets=(Left=24.000000,Top=-24.000000,Right=24.000000,Bottom=78.000000),Anchors=(Minimum=(X=0.000000,Y=1.000000),Maximum=(X=1.000000,Y=1.000000)),Alignment=(X=0.000000,Y=1.000000))
+      Parent=CanvasPanel'"Root"'
+      Content=Overlay'"StopBar"'
+   End Object
+   Begin Object Name="CanvasPanelSlot_3"
+      LayoutData=(Offsets=(Left=24.000000,Top=124.000000,Right=24.000000,Bottom=130.000000),Anchors=(Maximum=(X=1.000000,Y=1.000000)))
+      Parent=CanvasPanel'"Root"'
+      Content=VerticalBox'"ModeListBox"'
+   End Object
+   Begin Object Name="CanvasPanelSlot_2"
+      LayoutData=(Offsets=(Left=-24.000000,Top=24.000000,Right=80.000000,Bottom=80.000000),Anchors=(Minimum=(X=1.000000,Y=0.000000),Maximum=(X=1.000000,Y=0.000000)),Alignment=(X=1.000000,Y=0.000000))
+      Parent=CanvasPanel'"Root"'
+      Content=Overlay'"StatusIcon"'
+   End Object
+   Begin Object Name="CanvasPanelSlot_1"
+      LayoutData=(Offsets=(Left=24.000000,Top=24.000000,Right=128.000000,Bottom=80.000000),Anchors=(Maximum=(X=1.000000,Y=0.000000)))
+      Parent=CanvasPanel'"Root"'
+      Content=Overlay'"Banner"'
+   End Object
+   Begin Object Name="CanvasPanelSlot_0"
+      LayoutData=(Offsets=(Right=0.000000,Bottom=0.000000),Anchors=(Maximum=(X=1.000000,Y=1.000000)))
+      Parent=CanvasPanel'"Root"'
+      Content=Image'"Backdrop"'
+   End Object
+   Slots(0)=CanvasPanelSlot'"CanvasPanelSlot_0"'
+   Slots(1)=CanvasPanelSlot'"CanvasPanelSlot_1"'
+   Slots(2)=CanvasPanelSlot'"CanvasPanelSlot_2"'
+   Slots(3)=CanvasPanelSlot'"CanvasPanelSlot_3"'
+   Slots(4)=CanvasPanelSlot'"CanvasPanelSlot_4"'
+   bExpandedInDesigner=True
+   DisplayLabel="Root"
+End Object
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_2"
+   WidgetName="Root"
+End Object
+Begin Object Class=/Script/UMG.Image Name="Backdrop"
+   Brush=(ImageSize=(X=1024.000000,Y=640.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Shape_Backdrop.MI_Shape_Backdrop"')
+   DisplayLabel="Backdrop"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="Banner"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_2"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_2"
+      Padding=(Left=40.000000,Right=20.000000)
+      VerticalAlignment=VAlign_Center
+      Parent=Overlay'"Banner"'
+      Content=TextBlock'"BannerText"'
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      Padding=(Left=16.000000)
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"Banner"'
+      Content=SizeBox'"SizeBox_216"'
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      Parent=Overlay'"Banner"'
+      Content=Image'"BannerFill"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   Slots(1)=OverlaySlot'"OverlaySlot_1"'
+   Slots(2)=OverlaySlot'"OverlaySlot_2"'
+   bExpandedInDesigner=True
+   DisplayLabel="Banner"
+End Object
+Begin Object Class=/Script/UMG.Image Name="BannerFill"
+   Brush=(ImageSize=(X=872.000000,Y=80.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Shape_Banner.MI_Shape_Banner"')
+   DisplayLabel="BannerFill"
+End Object
+Begin Object Class=/Script/UMG.SizeBox Name="SizeBox_216"
+   Begin Object Class=/Script/UMG.SizeBoxSlot Name="SizeBoxSlot_0"
+   End Object
+   Begin Object Name="SizeBoxSlot_0"
+      Parent=SizeBox'"SizeBox_216"'
+      Content=Image'"BannerAccent"'
+   End Object
+   WidthOverride=10.000000
+   bOverride_WidthOverride=True
+   Slots(0)=SizeBoxSlot'"SizeBoxSlot_0"'
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.Image Name="BannerAccent"
+   ColorAndOpacity=(R=0.000000,G=0.900000,B=1.000000,A=1.000000)
+   DisplayLabel="BannerAccent"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="BannerText"
+   Text=NSLOCTEXT("UMG", "TextBlockDefaultValue", "Text Block")
+   AutoWrapText=True
+   bIsVariable=True
+   DisplayLabel="BannerText"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="StatusIcon"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      Parent=Overlay'"StatusIcon"'
+      Content=WidgetSwitcher'"IconSwitcher"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   bIsVariable=True
+   bExpandedInDesigner=True
+   DisplayLabel="StatusIcon"
+End Object
+Begin Object Class=/Script/UMG.WidgetSwitcher Name="IconSwitcher"
+   Begin Object Class=/Script/UMG.WidgetSwitcherSlot Name="WidgetSwitcherSlot_6"
+   End Object
+   Begin Object Class=/Script/UMG.WidgetSwitcherSlot Name="WidgetSwitcherSlot_5"
+   End Object
+   Begin Object Class=/Script/UMG.WidgetSwitcherSlot Name="WidgetSwitcherSlot_4"
+   End Object
+   Begin Object Class=/Script/UMG.WidgetSwitcherSlot Name="WidgetSwitcherSlot_0"
+   End Object
+   Begin Object Name="WidgetSwitcherSlot_6"
+      Parent=WidgetSwitcher'"IconSwitcher"'
+      Content=Overlay'"Icon_Error"'
+   End Object
+   Begin Object Name="WidgetSwitcherSlot_5"
+      Parent=WidgetSwitcher'"IconSwitcher"'
+      Content=Overlay'"Icon_Active"'
+   End Object
+   Begin Object Name="WidgetSwitcherSlot_4"
+      Parent=WidgetSwitcher'"IconSwitcher"'
+      Content=Overlay'"Icon_Loading"'
+   End Object
+   Begin Object Name="WidgetSwitcherSlot_0"
+      Parent=WidgetSwitcher'"IconSwitcher"'
+      Content=Overlay'"Icon_Idle"'
+   End Object
+   Slots(0)=WidgetSwitcherSlot'"WidgetSwitcherSlot_0"'
+   Slots(1)=WidgetSwitcherSlot'"WidgetSwitcherSlot_4"'
+   Slots(2)=WidgetSwitcherSlot'"WidgetSwitcherSlot_5"'
+   Slots(3)=WidgetSwitcherSlot'"WidgetSwitcherSlot_6"'
+   bExpandedInDesigner=True
+   DisplayLabel="IconSwitcher"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="Icon_Idle"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Center
+      Parent=Overlay'"Icon_Idle"'
+      Content=TextBlock'"Glyph_Idle"'
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"Icon_Idle"'
+      Content=Image'"Ring_Idle"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   Slots(1)=OverlaySlot'"OverlaySlot_1"'
+   DisplayLabel="Icon_Idle"
+End Object
+Begin Object Class=/Script/UMG.Image Name="Ring_Idle"
+   Brush=(ImageSize=(X=80.000000,Y=80.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Icon_Idle.MI_Icon_Idle"')
+   DisplayLabel="Ring_Idle"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="Glyph_Idle"
+   Text=NSLOCTEXT("[7694BC0C44070A6C1C00DCB64A1327A5]", "8859BBD44C72A5F934AC0A993D2996A1", "II")
+   ColorAndOpacity=(SpecifiedColor=(R=0.000000,G=0.900000,B=1.000000,A=1.000000))
+   Font=(Size=22)
+   Justification=Center
+   DisplayLabel="Glyph_Idle"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="Icon_Loading"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Center
+      Parent=Overlay'"Icon_Loading"'
+      Content=TextBlock'"Glyph_Loading"'
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"Icon_Loading"'
+      Content=Image'"Ring_Loading"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   Slots(1)=OverlaySlot'"OverlaySlot_1"'
+   bExpandedInDesigner=True
+   DisplayLabel="Icon_Loading"
+End Object
+Begin Object Class=/Script/UMG.Image Name="Ring_Loading"
+   Brush=(ImageSize=(X=80.000000,Y=80.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Icon_Loading.MI_Icon_Loading"')
+   DisplayLabel="Ring_Loading"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="Glyph_Loading"
+   Text=NSLOCTEXT("[7694BC0C44070A6C1C00DCB64A1327A5]", "9BC2B30D4FB00BE51A7AA78AE57DBD93", "...")
+   ColorAndOpacity=(SpecifiedColor=(R=1.000000,G=0.750000,B=0.000000,A=1.000000))
+   Font=(Size=28)
+   Justification=Center
+   DisplayLabel="Glyph_Loading"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="Icon_Active"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Center
+      Parent=Overlay'"Icon_Active"'
+      Content=TextBlock'"Glyph_Active"'
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"Icon_Active"'
+      Content=Image'"Ring_Active"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   Slots(1)=OverlaySlot'"OverlaySlot_1"'
+   DisplayLabel="Icon_Active"
+End Object
+Begin Object Class=/Script/UMG.Image Name="Ring_Active"
+   Brush=(ImageSize=(X=80.000000,Y=80.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Icon_Active.MI_Icon_Active"')
+   DisplayLabel="Ring_Active"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="Glyph_Active"
+   Text=NSLOCTEXT("[7694BC0C44070A6C1C00DCB64A1327A5]", "0B17C2804C9E1856B04642B6E868FEC8", "OK")
+   ColorAndOpacity=(SpecifiedColor=(R=0.000000,G=1.000000,B=0.600000,A=1.000000))
+   Justification=Center
+   DisplayLabel="Glyph_Active"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="Icon_Error"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Center
+      Parent=Overlay'"Icon_Error"'
+      Content=TextBlock'"Glyph_Error"'
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"Icon_Error"'
+      Content=Image'"Ring_Error"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   Slots(1)=OverlaySlot'"OverlaySlot_1"'
+   DisplayLabel="Icon_Error"
+End Object
+Begin Object Class=/Script/UMG.Image Name="Ring_Error"
+   Brush=(ImageSize=(X=80.000000,Y=80.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Icon_Error.MI_Icon_Error"')
+   DisplayLabel="Ring_Error"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="Glyph_Error"
+   Text=NSLOCTEXT("[7694BC0C44070A6C1C00DCB64A1327A5]", "F9E394F346A95505594020A1EAB9AC58", "!")
+   ColorAndOpacity=(SpecifiedColor=(R=1.000000,G=0.230000,B=0.230000,A=1.000000))
+   Font=(Size=40)
+   Justification=Center
+   DisplayLabel="Glyph_Error"
+End Object
+Begin Object Class=/Script/UMG.VerticalBox Name="ModeListBox"
+   bIsVariable=True
+   DisplayLabel="ModeListBox"
+End Object
+Begin Object Class=/Script/UMG.Overlay Name="StopBar"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      Padding=(Left=20.000000,Right=20.000000)
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Center
+      Parent=Overlay'"StopBar"'
+      Content=TextBlock'"StopBarText"'
+   End Object
+   Begin Object Name="OverlaySlot_0"
+      Parent=Overlay'"StopBar"'
+      Content=Image'"StopBarFill"'
+   End Object
+   Slots(0)=OverlaySlot'"OverlaySlot_0"'
+   Slots(1)=OverlaySlot'"OverlaySlot_1"'
+   bIsVariable=True
+   bExpandedInDesigner=True
+   DisplayLabel="StopBar"
+End Object
+Begin Object Class=/Script/UMG.Image Name="StopBarFill"
+   Brush=(ImageSize=(X=976.000000,Y=78.000000),ResourceObject=MaterialInstanceConstant'"/Game/UI/BridgeMode/UI_Shape/MI_Shape_Stopbar.MI_Shape_Stopbar"')
+   DisplayLabel="StopBarFill"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="StopBarText"
+   Text=NSLOCTEXT("UMG", "TextBlockDefaultValue", "Text Block")
+   ColorAndOpacity=(SpecifiedColor=(R=0.800000,G=0.950000,B=1.000000,A=1.000000))
+   Font=(Size=18)
+   Justification=Center
+   AutoWrapText=True
+   bIsVariable=True
+   DisplayLabel="StopBarText"
+End Object
