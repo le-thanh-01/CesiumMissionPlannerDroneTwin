@@ -202,6 +202,15 @@ void ADronePawn::OnUdpDataReceived(const FArrayReaderPtr& Data, const FIPv4Endpo
 
 	FScopeLock Lock(&StateMutex);
 
+	// [CLAUDE-GENERATED] BEGIN: dem goi hop le TRUOC bo loc Seq -------------------------------
+	// O DAU : ngay sau khi qua kiem tra kich thuoc + magic, truoc bo loc Seq ben duoi.
+	// VI SAO: ABridgeMode xac minh "mode da khoi dong" bang viec co goi moi toi day. Neu chi dua vao
+	//   LastPacketTime (cap nhat SAU bo loc Seq) thi bridge moi chay lai voi Seq bat dau tu 0 co the
+	//   bi loai khi LastSeq cu <= 1000 => bao loi gia o giai doan khoi dong.
+	++ValidPacketCount;
+	LastValidPacketTime = FPlatformTime::Seconds();
+	// [CLAUDE-GENERATED] END -----------------------------------------------------------------
+
 	const bool bNewer = (Packet.Seq > LastSeq) || (LastSeq - Packet.Seq > 1000);
 	if (bHasPacket && !bNewer)
 	{
@@ -385,7 +394,14 @@ void ADronePawn::PollInput(float DeltaSeconds)
 
 	// --- Arm / Disarm (chi kich hoat luc bam xuong, khong lap khi giu) ---
 	const bool bArmDown = PC->IsInputKeyDown(EKeys::Enter) || PC->IsInputKeyDown(EKeys::Gamepad_Special_Right);
-	if (bArmDown && !bArmKeyWasDown)
+	// [CLAUDE-GENERATED] BEGIN: chan ARM khi menu Bridge Mode mo -----------------------------------
+	// O DAU : dieu kien kich hoat ARM ben duoi (them && !bArmBlocked).
+	// VI SAO: khi dang lam Pilot (bRemote), Enter duoc doc truc tiep bang IsInputKeyDown nen bam Enter
+	//   de chon muc trong menu 3D se ARM drone. bArmKeyWasDown van duoc cap nhat o duoi ke ca luc bi
+	//   chan => khi mo khoa luc Enter con giu khong sinh "canh len" gia.
+	const bool bArmBlocked = bRemote && bRemoteArmKeyBlocked;
+	// [CLAUDE-GENERATED] END ---------------------------------------------------------------------
+	if (bArmDown && !bArmKeyWasDown && !bArmBlocked)
 	{
 		PendingArm = DRONE_ARM_ARM;
 		PendingArmTimer = 0.5f;
@@ -519,6 +535,14 @@ FVector ADronePawn::GeoToUnreal(double Lon, double Lat, double HeightMeters) con
 	//   TransformLongitudeLatitudeHeightToUnreal(const glm::dvec3&)
 }
 
+void ADronePawn::SetAltitudeOffset(float NewOffset)
+{
+	if (!FMath::IsNearlyEqual(AltitudeOffset, NewOffset))
+	{
+		AltitudeOffset = NewOffset;
+	}
+}
+
 void ADronePawn::ApplyTelemetry(float DeltaSeconds)
 {
 	FDroneStatePacket Packet;
@@ -546,7 +570,7 @@ void ADronePawn::ApplyTelemetry(float DeltaSeconds)
 		DrawTelemetryLines(Packet, bLinkAlive);
 	}
 
-	const FVector TargetLocation = GeoToUnreal(Packet.Lon, Packet.Lat, Packet.AltMSL -22);
+	const FVector TargetLocation = GeoToUnreal(Packet.Lon, Packet.Lat, Packet.AltMSL - AltitudeOffset);
 	const FRotator TargetRotation(Packet.Pitch, Packet.Yaw + YawOffsetDeg, Packet.Roll);
 
 	if (LocationInterpSpeed > KINDA_SMALL_NUMBER)
@@ -764,3 +788,38 @@ void ADronePawn::ReapplyModel()
 {
 	SetModel(CurrentModelIndex);
 }
+
+// [CLAUDE-GENERATED] BEGIN: ho tro cho ABridgeMode (BridgeMode.h/.cpp) ------------------------------
+// O DAU : cuoi file DronePawn.cpp.  VI SAO: xem chu thich tuong ung trong DronePawn.h.
+
+uint32 ADronePawn::GetValidPacketCount() const
+{
+	FScopeLock Lock(&StateMutex);
+	return ValidPacketCount;
+}
+
+double ADronePawn::GetSecondsSinceLastPacket() const
+{
+	FScopeLock Lock(&StateMutex);
+	if (LastValidPacketTime <= 0.0)
+	{
+		return 1.0e9;
+	}
+	return FPlatformTime::Seconds() - LastValidPacketTime;
+}
+
+void ADronePawn::ResetLinkState()
+{
+	FScopeLock Lock(&StateMutex);
+	bHasPacket = false;
+	LastSeq = 0;
+	LastPacketTime = 0.0;
+	LastValidPacketTime = 0.0;
+	// ValidPacketCount KHONG reset: chi tang, nguoi goi so sanh voi moc truoc do.
+}
+
+void ADronePawn::SetRemoteArmKeyBlocked(bool bBlocked)
+{
+	bRemoteArmKeyBlocked = bBlocked;
+}
+// [CLAUDE-GENERATED] END: ho tro cho ABridgeMode -----------------------------------------------

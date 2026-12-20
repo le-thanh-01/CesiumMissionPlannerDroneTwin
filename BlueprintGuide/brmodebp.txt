@@ -1,0 +1,512 @@
+// [CLAUDE-GENERATED] =====================================================================
+// brmodebp.txt - HUONG DAN DUNG BLUEPRINT / UMG CHO BRIDGE MODE  (Unreal Engine 4.27)
+// File nay duoc tao boi Claude (Anthropic) theo yeu cau cua nhom DroneTwin.
+// Khong thuoc tai lieu goc cua du an. Di kem BridgeMode.h / BridgeMode.cpp (da bien dich).
+// Ban cap nhat: CHI dung tinh nang UMG / Material / Blueprint co san trong UE 4.27.
+// Chua duoc chay thu trong Editor: neu mot ten menu khac nhe o ban cua ban thi dung muc
+// "HOP DONG GAN WIDGET" (muc 1) lam chuan - day la phan bat buoc khop voi C++.
+// ========================================================================================
+
+TOM TAT
+-------
+Ban tao 3 Widget Blueprint (WBP), moi cai KE THUA MOT LOP C++ trong BridgeMode.h, 1 Material giao
+dien (UI) dung chung cho moi hinh bo goc / hinh tron, roi gan vao actor ABridgeMode dat gan StartBase.
+
+  M_UI_Shape          (Material, Domain = User Interface)  - ve hinh chu nhat bo goc, vong tron, vien
+  MI_*                (Material Instance cua M_UI_Shape)    - moi kich thuoc/mau mot instance (muc 3)
+  WBP_BridgeModeItem  (cha: UBridgeModeItemWidget)          - 1 thanh "mode" hinh binh hanh
+  WBP_BridgeMenu      (cha: UBridgeMenuWidget)              - menu 3D (banner, icon tron, danh sach, thanh Dung)
+  WBP_BridgeLog       (cha: UBridgeLogWidget)               - bang log 2D ben phai man hinh
+
+Thu tu lam: (2) tao WBP -> (3) Material + Instance -> (4) ModeItem -> (5) Menu -> (6) Log
+            -> (7) dat ABridgeMode va cau hinh -> (8) Z-Order wd_help -> (9) kiem thu.
+Goi y thu muc: Content/UI/BridgeMode/   (tuy ban chon).
+
+Bang mau "cyber" (R,G,B,A thang 0..1) dung xuyen suot:
+  Nen toi           (0.03, 0.08, 0.13, 0.88)
+  Cyan (nhan)       (0.00, 0.90, 1.00, 1.00)
+  Hong (thanh Dung) (1.00, 0.25, 0.50, 0.95)
+  Vang (Loading)    (1.00, 0.75, 0.00, 1.00)
+  Xanh la (Active)  (0.00, 1.00, 0.60, 1.00)
+  Do (Error)        (1.00, 0.23, 0.23, 1.00)
+  Chu thuong        (0.80, 0.95, 1.00, 1.00)
+  Chu tren nen sang (0.02, 0.05, 0.08, 1.00)
+
+Cach lam hinh dang trong 4.27 (khong dung cai dat brush dac biet):
+  * Mat phang don sac (nen, vach ke, dai mau) : widget IMAGE khong gan texture, chinh "Color and Opacity".
+  * Hinh bo goc, vong tron, vien day tuy y     : IMAGE gan Material Instance cua M_UI_Shape (muc 3).
+  * Thanh binh hanh                            : Details -> Render Transform -> Transform -> Shear.
+  * Phuong an thay the cho hinh bo goc          : texture 9-slice (muc 3.7).
+
+
+=====================================================================================
+1. HOP DONG GAN WIDGET  (PHAI KHOP TUYET DOI - phan biet HOA/thuong)
+=====================================================================================
+Quy tac chung:
+  * Ten widget trong Designer phai TRUNG KY TU VOI cot "Ten bien".
+  * Tick o "Is Variable" (hop kiem canh o ten widget, dau Details) cho moi widget trong bang.
+  * Kieu widget trong Designer phai dung hoac la kieu con cua cot "Kieu".
+  * Tat ca la BindWidgetOptional: thieu thi KHONG loi bien dich nhung tinh nang tuong ung khong chay;
+    SAI KIEU thi loi bien dich o WBP.
+
+1.1  UBridgeModeItemWidget  ->  WBP_BridgeModeItem
+  Ten bien   Kieu          Bat buoc?  Chuc nang
+  ---------  ------------  ---------  --------------------------------------------------
+  TitleText  TextBlock     Nen co     C++ ghi: Khoi dong Mode N: "<mo ta>"
+
+  Event Blueprint (chuot phai trong Event Graph -> go ten):
+  Ten event               Tham so                  Khi nao C++ goi
+  ----------------------  -----------------------  ----------------------------------------
+  On Visual State Changed bFocused (bool),         Moi khi trang thai focus/khoa cua muc doi.
+                          bDisabled (bool)         (C++ da tu lam mo muc bi khoa: Render
+                                                   Opacity 0.4. Blueprint chi them mau.)
+
+1.2  UBridgeMenuWidget  ->  WBP_BridgeMenu
+  Ten bien       Kieu           Bat buoc?  Chuc nang
+  -------------  -------------  ---------  ----------------------------------------------
+  BannerText     TextBlock      Nen co     Banner tren cung (huong dan / trang thai)
+  StatusIcon     Widget bat ky  Nen co     Icon tron goc tren phai. Dung OVERLAY (muc 5.1).
+  ModeListBox    VerticalBox    BAT BUOC   Noi C++ tu tao cac WBP_BridgeModeItem. De TRONG.
+  StopBar        Widget bat ky  Nen co     Thanh duoi cung. Dung OVERLAY. C++ luon ep Render
+                                           Opacity = 1 (khong bao gio bi lam mo).
+  StopBarText    TextBlock      Nen co     C++ ghi: "Dung Mode dang chay / dong danh sach..."
+
+  Thuoc tinh (Class Defaults cua WBP_BridgeMenu):
+  Mode Item Class   TSubclassOf<UBridgeModeItemWidget>  -> chon WBP_BridgeModeItem   (BAT BUOC)
+
+  Event Blueprint:
+  Ten event                 Tham so                           Khi nao C++ goi
+  ------------------------  --------------------------------  ---------------------------
+  On Bridge State Changed   New State (EBridgeUIState),       Moi lan UI duoc lam moi
+                            Banner Message (Text)             (doi trang thai/focus/danh sach)
+  On Stop Bar Focus Changed bFocused (bool)                   Khi focus roi/vao thanh Dung
+
+  EBridgeUIState co 4 gia tri, THU TU: Idle, Loading, Active, Error.
+
+1.3  UBridgeLogWidget  ->  WBP_BridgeLog
+  Ten bien      Kieu          Bat buoc?  Chuc nang
+  ------------  ------------  ---------  -----------------------------------------------
+  LogPanel      Widget bat ky Nen co     Khung log 20% chieu rong (dung OVERLAY). C++ an/hien
+                                         bang Visibility (Visible / Collapsed).
+  LogScroll     ScrollBox     BAT BUOC   C++ them tung dong log (TextBlock) vao day.
+  ToggleButton  Button        Nen co     Nut bat/tat goc tren phai. C++ gan OnClicked.
+
+  Class Defaults (co san gia tri mac dinh):
+  Font Size 12 | Max Lines 400 | Color UE4 (0,0.85,1,1) | Color Python (0.75,1,0.75,1)
+  Color Python Error (1,0.3,0.3,1).   Tien to dong log do C++ them: [UE4]  [PY]  [PY-ERR].
+
+  Ham / event Blueprint:
+  Set Panel Visible (bVisible)   BlueprintCallable - hien/an bang log tu Blueprint
+  Is Panel Visible               BlueprintPure     - doc trang thai hien tai
+  On Panel Visibility Changed    Event, tham so bVisible - de doi hinh nut khi bang hien/an
+
+1.4  Ham / delegate cua ABridgeMode (KHONG bat buoc cho hoat dong co ban)
+  BlueprintCallable : Open Menu, Close Menu, Toggle Menu, Request Start Mode (Mode Array Index),
+                      Stop Mode, Add Log (Source, Text)
+  BlueprintPure     : Get UI State, Is Menu Open, Is Modes Locked, Get Focus Index, Get Banner Text,
+                      Get Mode Item Text (Mode Array Index), Get Stop Bar Text
+  BlueprintAssignable: On State Changed, On Log Added (New Line)
+
+
+=====================================================================================
+2. TAO 3 WIDGET BLUEPRINT VA GAN LOP CHA
+=====================================================================================
+Lam lan luot cho ca 3 asset (ten goi y o muc TOM TAT):
+  1. Content Browser -> nut xanh "Add New" -> User Interface -> Widget Blueprint.
+  2. Hop thoai "Pick Parent Class for User Widget": mo muc "All Classes", go "Bridge" vao o tim kiem,
+     chon dung lop cha (UBridgeModeItemWidget / UBridgeMenuWidget / UBridgeLogWidget).
+     (Cac lop nay danh dau Abstract: chi khong tao truc tiep duoc, van la lop cha hop le.)
+  3. Dat ten asset, nhan Enter.
+Neu lo tao WBP thuong (cha "User Widget"): mo WBP -> menu "File" -> "Reparent Blueprint" -> chon lop dung.
+Cach khac: chuyen sang tab Graph -> nut "Class Settings" tren thanh cong cu -> Details muc "Class Options"
+-> "Parent Class". Phai reparent TRUOC khi dung widget, neu khong bien se khong gan.
+Sau moi WBP: bam "Compile" (thanh cong cu), dam bao khong loi "binding", roi "Save".
+
+Dat kich thuoc xem truoc cho WBP_BridgeMenu: goc tren phai vung Designer co nut "Fill Screen" kem mui ten
+xo xuong -> chon "Custom" (hoac "Custom On Screen"), nhap Width = 1024, Height = 640 (trung Menu Draw Size
+cua actor). Bam "Zoom to Fit" de nhin toan bo.
+
+
+=====================================================================================
+3. MATERIAL M_UI_Shape VA CAC MATERIAL INSTANCE (hinh bo goc, vong tron, vien)
+=====================================================================================
+Mot Material duy nhat ve ca: chu nhat bo goc, hinh tron (Radius = nua canh) va vien co do day tuy y,
+bang cong thuc khoang cach co dau (SDF) tinh theo PIXEL. Moi hinh la mot Material Instance chi khac
+Width/Height/Radius/Thickness va mau.
+
+3.1  Tao Material
+  Content Browser -> Add New -> Material -> dat ten M_UI_Shape -> mo (double-click).
+  Chon node ket qua chinh (Details panel cua Material, muc "Material"):
+     Material Domain = User Interface
+     Blend Mode      = Translucent
+  (Voi domain User Interface, node ket qua chi con "Emissive Color" va "Opacity".)
+
+3.2  Tham so (chuot phai -> go ten node -> dat Parameter Name CHINH XAC, phan biet hoa/thuong)
+  ScalarParameter  Width      default 200
+  ScalarParameter  Height     default 60
+  ScalarParameter  Radius     default 12
+  ScalarParameter  Thickness  default 2
+  VectorParameter  FillColor    default (0.03, 0.08, 0.13, 0.88)
+  VectorParameter  BorderColor  default (0.00, 0.90, 1.00, 1.00)
+
+3.3  Do thi node (noi theo thu tu; "U" = TextureCoordinate, "S" = ScalarParameter...)
+  Buoc 1 - toa do pixel P (goc o giua):
+     TextureCoordinate (UV)
+       -> Subtract (A = UV, B = Constant 0.5)
+       -> Multiply (A = ket qua, B = Append(Width, Height))          // Append = node "Append Vector"
+     => P  (vector 2 thanh phan, don vi pixel)
+  Buoc 2 - Q = |P| - (nua kich thuoc - Radius):
+     Abs(P)                                            -> A
+     HalfMinusR = Subtract( Multiply(Append(Width,Height), 0.5), Radius )
+     Q = Subtract(A, HalfMinusR)
+  Buoc 3 - khoang cach co dau d cua chu nhat bo goc:
+     Outer = Distance( Max(Q, 0), 0 )                  // Max: B = Constant 0 ; Distance: B = Constant 0
+     Inner = Min( Max( ComponentMask(Q, R) , ComponentMask(Q, G) ) , 0 )
+     d = Subtract( Add(Outer, Inner), Radius )         // am ben trong hinh, duong ben ngoai
+  Buoc 4 - do phu cua hinh (khu rang cua) :
+     Inside = Saturate( Subtract(0.5, d) )
+  Buoc 5 - do phu cua vien (dai day Thickness, nam ngay trong mep):
+     Half  = Multiply(Thickness, 0.5)
+     DistR = Subtract( Abs( Add(d, Half) ), Half )
+     Ring  = Saturate( Subtract(0.5, DistR) )
+  Buoc 6 - ket qua:
+     Emissive Color = Lerp( FillColor.RGB , BorderColor.RGB , Ring )        // lay chan (RGB) cua tham so
+     Opacity        = Multiply( Lerp( FillColor.A , BorderColor.A , Ring ) , Inside )   // lay chan A
+  Bam "Apply" roi "Save". (Chi dung cac node co san trong 4.27: TextureCoordinate, Subtract, Multiply,
+  Add, Abs, Max, Min, Distance, ComponentMask, Append, Saturate, Lerp, parameters.)
+
+3.4  Tao cac Material Instance  (chuot phai M_UI_Shape -> "Create Material Instance")
+  Mo tung instance, tick o vuong cua tung tham so can doi roi nhap gia tri. Kich thuoc phai bang kich thuoc
+  that cua widget trong Designer (pixel):
+
+  Ten instance           Width Height Radius Thickness  FillColor                     BorderColor
+  ---------------------  ----- ------ ------ ---------  ----------------------------  ----------------------------
+  MI_Shape_Backdrop       1024   640    22     2        (0.01,0.03,0.06,0.55)         (0.00,0.90,1.00,0.50)
+  MI_Shape_Banner          872    80    20     2        (0.03,0.08,0.13,0.88)         (0.00,0.90,1.00,1.00)
+  MI_Shape_StopBar         976    78    20     2        (0.12,0.03,0.08,0.90)         (1.00,0.25,0.50,0.95)
+  MI_Shape_ModeBar         948    56     6     1.5      (0.03,0.08,0.13,0.88)         (0.00,0.90,1.00,0.35)
+  MI_Icon_Idle              80    80    40     5        (0.03,0.08,0.13,0.90)         Cyan   (0.00,0.90,1.00,1.00)
+  MI_Icon_Loading           80    80    40     5        (0.03,0.08,0.13,0.90)         Vang   (1.00,0.75,0.00,1.00)
+  MI_Icon_Active            80    80    40     5        (0.03,0.08,0.13,0.90)         Xanh la(0.00,1.00,0.60,1.00)
+  MI_Icon_Error             80    80    40     5        (0.03,0.08,0.13,0.90)         Do     (1.00,0.23,0.23,1.00)
+  MI_Toggle_Normal          64    40     8     2        (0.03,0.08,0.13,0.90)         (0.00,0.90,1.00,1.00)
+  MI_Toggle_Hover           64    40     8     2        (0.00,0.40,0.55,0.95)         (0.00,0.90,1.00,1.00)
+  MI_Toggle_Pressed         64    40     8     2        (1.00,0.75,0.00,0.95)         (1.00,0.75,0.00,1.00)
+
+3.5  Cach dung mot instance trong widget
+  Chon widget IMAGE -> Details -> "Appearance" -> "Brush" -> o "Image": chon Material Instance
+  -> dat "Image Size" X, Y = Width, Height cua bang tren. (Hinh tron: Width = Height, Radius = Width/2.)
+
+3.6  Doi mau luc chay bang Blueprint (dung o muc 4, 5, 6)
+  Node "Get Dynamic Material" (Target = widget Image) -> keo ra "Set Vector Parameter Value"
+  (Parameter Name = "FillColor" hoac "BorderColor", Value = Linear Color). Node dau tao Dynamic Material
+  mot lan roi dung lai nhung lan sau.
+
+3.7  Phuong an thay the: texture 9-slice (neu khong muon dung Material)
+  1. Trong phan mem do hoa bat ky (Photoshop/GIMP/Krita) ve anh trang 64 x 64, hinh chu nhat bo goc ban kinh 16,
+     nen trong suot, luu PNG co kenh alpha. Import vao Unreal.
+  2. Mo texture: Compression Settings = "UserInterface2D (RGBA)", Mip Gen Settings = "NoMipmaps",
+     Texture Group = "UI", tick "Never Stream".
+  3. Widget Image/Button: Brush -> Image = texture ; Draw As = "Box" ; Margin = 0.25 (4 o, la ti le 0..0.5 cua
+     kich thuoc texture) ; Tint dung de nhuom mau. Vien do day: ve san trong texture hoac xep 2 Image chong nhau.
+  Phuong an nay khong co SDF nen khong doi duoc do day vien luc chay.
+
+
+=====================================================================================
+4. WBP_BridgeModeItem  (thanh mode hinh binh hanh)
+=====================================================================================
+4.1  Cay widget (Hierarchy), ten chinh xac:
+
+  [SizeBox]  "ItemRoot"             Height Override = 56  (de Width Override trong)
+   +- [Overlay]  "ItemOverlay"
+       +- [Overlay]  "BarShape"     Slot: Horizontal/Vertical Alignment = Fill ; Padding Left = 14, Right = 14
+       |   |                         Details -> Render Transform -> Transform -> Shear X = -20  (xem 4.2)
+       |   +- [Image]  "BarFill"     <- Is Variable = TICK ; Brush Image = MI_Shape_ModeBar ; Image Size = 948 x 56
+       |   +- [SizeBox]  "AccentBox" Width Override = 8 ; Slot: Horizontal Alignment = Left, Vertical = Fill
+       |       +- [Image]  "BarAccent"  <- Is Variable = TICK ; Color and Opacity = Cyan (bang mau)
+       +- [TextBlock] "TitleText"    <- Is Variable = TICK ; ten PHAI la TitleText
+                                       Slot: Vertical Alignment = Center, Padding = (44, 4, 30, 4)
+                                       Appearance -> Font -> Size = 15 ; Color and Opacity = Chu thuong
+                                       Wrapping -> Auto Wrap Text = TICK ; Justification = Left
+
+4.2  Thanh binh hanh (Shear)
+  * Chon "BarShape" -> Details -> muc "Render Transform" -> mo "Transform" -> "Shear" -> X = -20 (do), Y = 0.
+    Doi dau thanh +20 neu thanh nghieng nguoc huong mong muon. Pivot giu (0.5, 0.5).
+  * Chi BarShape bi nghieng; TitleText KHONG nam trong BarShape nen chu van thang.
+  * Padding Left/Right = 14 cua BarShape chua cho de hai dau thanh khong tran ra ngoai khi nghieng.
+
+4.3  Event Graph: hieu ung focus / khoa
+  Tren Event Graph: chuot phai -> go "Event On Visual State Changed" (tham so bFocused, bDisabled).
+  1. Select (Linear Color) theo bFocused:
+       Fill   : False = (0.03,0.08,0.13,0.88) ; True = (0.00,0.85,1.00,0.92)
+       Border : False = (0.00,0.90,1.00,0.35) ; True = (0.80,1.00,1.00,1.00)
+  2. Get Dynamic Material (Target = BarFill) -> Set Vector Parameter Value ("FillColor",  Fill)
+     tiep -> Set Vector Parameter Value ("BorderColor", Border).
+  3. Set Color and Opacity (Target = BarAccent): bFocused ? (1.00,0.25,0.50,1.00) : Cyan.
+  4. Set Color and Opacity (Target = TitleText): Make SlateColor (Specified Color) :
+       bFocused ? (0.02,0.05,0.08,1.00) : (0.80,0.95,1.00,1.00).
+  5. Neu bDisabled = true, dung them Fill = (0.12,0.12,0.12,0.7) (tuy chon). C++ da lam mo muc nay (0.4).
+  6. Tuy chon: Set Render Scale (Target = BarShape) = (1.03, 1.03) khi bFocused.
+  Compile va Save.
+
+
+=====================================================================================
+5. WBP_BridgeMenu  (menu 3D, Designer 1024 x 640)
+=====================================================================================
+5.1  Cay widget, ten chinh xac (Canvas Panel lam goc):
+
+  [CanvasPanel] "Root"
+   +- [Image] "Backdrop"            Anchors = bam dropdown Anchors, chon preset "Fill" (o cuoi bang preset), giu Shift+Ctrl
+   |                                 khi bam de dat luon Alignment va Offset ; Offset Left/Top/Right/Bottom = 0
+   |                                 Brush Image = MI_Shape_Backdrop ; Image Size = 1024 x 640
+   +- [Overlay] "Banner"            Anchors = Top, keo ngang (Top Fill) ; Alignment = (0, 0)
+   |   |                             Offset Left = 24 ; Position Y = 24 ; Offset Right = 128 ; Size Y = 80
+   |   +- [Image] "BannerFill"       <- Is Variable = TICK (bien Blueprint rieng) ; MI_Shape_Banner ; Image Size 872 x 80
+   |   +- [SizeBox] Width Override = 10 ; Slot: Horizontal Alignment = Left, Vertical = Fill ; Padding Left = 16
+   |   |   +- [Image] "BannerAccent" <- Is Variable = TICK (bien Blueprint rieng) ; Color and Opacity = Cyan
+   |   +- [TextBlock] "BannerText"   <- Is Variable = TICK ; ten PHAI la BannerText
+   |                                  Slot: Vertical Alignment = Center ; Padding = (40, 0, 20, 0)
+   |                                  Font Size = 22 ; Wrapping -> Auto Wrap Text = TICK
+   +- [Overlay] "StatusIcon"        <- Is Variable = TICK ; Anchors = Top Right ; Alignment = (1, 0)
+   |   |                             Position X = -24 ; Position Y = 24 ; Size X = 80 ; Size Y = 80
+   |   +- [WidgetSwitcher] "IconSwitcher"   <- Is Variable = TICK (bien Blueprint rieng) ; Active Widget Index = 0
+   |       +- [Overlay] "Icon_Idle"      (con so 0)
+   |       +- [Overlay] "Icon_Loading"   (con so 1)
+   |       +- [Overlay] "Icon_Active"    (con so 2)
+   |       +- [Overlay] "Icon_Error"     (con so 3)
+   +- [VerticalBox] "ModeListBox"   <- Is Variable = TICK ; DE TRONG ; Anchors = Fill (toan canvas)
+   |                                 Offset Left = 24 ; Offset Top = 124 ; Offset Right = 24 ; Offset Bottom = 130
+   +- [Overlay] "StopBar"           <- Is Variable = TICK ; Anchors = Bottom, keo ngang (Bottom Fill)
+       |                             Alignment = (0, 1) ; Offset Left = 24 ; Position Y = -24 ; Offset Right = 24 ; Size Y = 78
+       +- [Image] "StopBarFill"      <- Is Variable = TICK (bien Blueprint rieng) ; MI_Shape_StopBar ; Image Size 976 x 78
+       +- [TextBlock] "StopBarText"  <- Is Variable = TICK ; ten PHAI la StopBarText ; Justification = Center
+                                      Slot: Horizontal Alignment = Fill, Vertical Alignment = Center ; Padding = (20,0,20,0)
+                                      Font Size = 18 ; Wrapping -> Auto Wrap Text = TICK ; Color = Chu thuong
+
+  Bien Blueprint rieng (BannerFill, BannerAccent, IconSwitcher, StopBarFill) KHONG thuoc hop dong C++ (muc 1);
+  chi tick Is Variable de dung trong Event Graph cua WBP nay.
+
+5.2  Noi dung 4 icon tron (moi Icon_* la mot Overlay chua 2 widget)
+  Moi Icon_*:  [Image] "Ring" : Slot Fill/Fill ; Brush Image = MI_Icon_* tuong ung ; Image Size 80 x 80
+               [TextBlock] "Glyph" : Horizontal/Vertical Alignment = Center ; Justification = Center ;
+                                     mau chu = mau trang thai ; chi dung chu ASCII de khong phu thuoc font
+  Cu the:
+    Icon_Idle    : Ring = MI_Icon_Idle    ; Glyph = "II"   (font 22)
+    Icon_Loading : Ring = MI_Icon_Loading ; Glyph = "..."  (font 28)
+    Icon_Active  : Ring = MI_Icon_Active  ; Glyph = "OK"   (font 24)
+    Icon_Error   : Ring = MI_Icon_Error   ; Glyph = "!"    (font 40)
+  THU TU CON CUA IconSwitcher PHAI DUNG: 0 Idle, 1 Loading, 2 Active, 3 Error (trung thu tu EBridgeUIState).
+
+5.3  Event Graph cua WBP_BridgeMenu
+  A) "Event On Bridge State Changed"  (New State, Banner Message)
+     1. Keo pin New State vao node "Switch on EBridgeUIState" (chuot phai trong graph -> go ten).
+        Co 4 dau ra: Idle / Loading / Active / Error.
+     2. Moi dau ra noi vao chuoi:
+          a. Set Active Widget Index  (Target = IconSwitcher ; Active Widget Index = 0 / 1 / 2 / 3)
+          b. Set Color and Opacity    (Target = BannerAccent ; Linear Color = Cyan / Vang / Xanh la / Do)
+          c. Get Dynamic Material (Target = BannerFill) -> Set Vector Parameter Value
+             (Parameter Name = "BorderColor" ; Value = Cyan / Vang / Xanh la / Do)
+     3. Nhanh Loading them "Play Animation" (Target = Anim_LoadingPulse ; Num Loops to Play = 0 : lap vo han).
+        Ba nhanh con lai them "Stop Animation" (In Animation = Anim_LoadingPulse) truoc khi doi icon.
+     (BannerText da duoc C++ ghi san noi dung, KHONG can Set Text.)
+
+  B) "Event On Stop Bar Focus Changed"  (bFocused)
+     1. Select (Linear Color):  Fill   : False = (0.12,0.03,0.08,0.90) ; True = (1.00,0.25,0.50,0.95)
+                                Border : False = (1.00,0.25,0.50,0.95) ; True = (1.00,0.80,0.90,1.00)
+     2. Get Dynamic Material (Target = StopBarFill) -> Set Vector Parameter Value ("FillColor", Fill)
+        -> Set Vector Parameter Value ("BorderColor", Border).
+     3. Tuy chon: Set Color and Opacity (Target = StopBarText) = chu sang khi bFocused.
+
+5.4  Hieu ung icon Loading (UMG Animation, goc duoi ben trai Designer)
+  1. Bam "+ Animation" o panel "Animations", dat ten "Anim_LoadingPulse".
+  2. Chon animation, bam "+ Track" va chon widget "Icon_Loading"; roi o hang widget do bam "+" chon
+     "Transform" va "Render Opacity" (neu menu khong liet ke, bam "+ Track" tren hang widget va tim theo ten).
+  3. Dat do dai 1.2 giay (keo thanh tren cung). Tai moc 0s, bam hinh thoi (Add Key) canh Angle = 0 va
+     Render Opacity = 0.35 ; tai moc 1.2s, Add Key voi Angle = 360 va Render Opacity = 0.35 ;
+     tai moc 0.6s Add Key Render Opacity = 1.0.
+  C++ khong dieu khien animation: chi Blueprint o 5.3A goi Play/Stop.
+
+5.5  Class Defaults (tab Graph -> nut "Class Defaults" tren thanh cong cu)
+  Mode Item Class = WBP_BridgeModeItem.   <- KHONG gan => danh sach mode trong (C++ ghi canh bao ra Output Log).
+
+5.6  Luu y menu 3D
+  * Menu chi dieu khien bang ban phim, khong can chuot.
+  * Hieu ung hien/mo dan (fade) va truot do C++ dieu khien (Tint cua WidgetComponent), KHONG can animation.
+  * Khong dat Visibility / Render Opacity cho Root trong Designer.
+  * Doi Menu Draw Size tren actor thi doi kich thuoc xem truoc Designer va Image Size cua MI cho cung ti le.
+
+
+=====================================================================================
+6. WBP_BridgeLog  (bang log 2D, ben phai, 20% chieu rong, nen toi 60%)
+=====================================================================================
+6.1  Cay widget, ten chinh xac:
+
+  [CanvasPanel] "Root"                 Details -> Behavior -> Visibility = Self Hit Test Invisible  <- QUAN TRONG
+   +- [Overlay] "LogPanel"             <- Is Variable = TICK
+   |    Anchors: bam Anchors -> mo rong -> Minimum X = 0.8, Minimum Y = 0, Maximum X = 1.0, Maximum Y = 1.0
+   |    Offset Left/Top/Right/Bottom = 0 (khung rong 20%, cao 100% man hinh o moi do phan giai)
+   |    +- [Image] "PanelFill"         Slot Fill/Fill ; Color and Opacity = (0.02, 0.05, 0.09, 0.60)
+   |    |                              <- 60% opacity nam o ALPHA cua Color and Opacity (khong dung Render Opacity,
+   |    |                                 vi no se lam mo luon chu). Khong gan texture/material.
+   |    +- [SizeBox] Width Override = 2 ; Slot: Horizontal = Left, Vertical = Fill
+   |    |   +- [Image] "PanelEdge"     Color and Opacity = Cyan voi Alpha 0.8     (vach cyber o mep trai)
+   |    +- [VerticalBox] "PanelContent"  Slot: Fill/Fill ; Padding = (14, 56, 10, 10)   (56 de chua cho nut ToggleButton)
+   |         +- [TextBlock] "TitleLabel"  Text = "BRIDGE LOG" ; Font Size = 16 ; Color = Cyan ; Slot Padding Bottom = 6
+   |         +- [SizeBox] Height Override = 2 ; Slot Padding Bottom = 6
+   |         |   +- [Image] "Divider"     Color and Opacity = Cyan voi Alpha 0.6
+   |         +- [ScrollBox] "LogScroll"   <- Is Variable = TICK ; Slot: Size = Fill ; Orientation = Vertical
+   |                                       Scroll Bar Thickness (neu co) = 4
+   +- [Button] "ToggleButton"           <- Is Variable = TICK ; dat SAU LogPanel trong Hierarchy de ve DE LEN tren
+        Anchors = Top Right ; Alignment = (1, 0) ; Position X = -8 ; Position Y = 8 ; Size X = 64 ; Size Y = 40
+        Details -> Appearance -> Style:
+           Normal  : Image = MI_Toggle_Normal  ; Image Size = 64 x 40 ; Draw As = Image ; Tint = trang (1,1,1,1)
+           Hovered : Image = MI_Toggle_Hover   ; Image Size = 64 x 40 ; Draw As = Image ; Tint = trang
+           Pressed : Image = MI_Toggle_Pressed ; Image Size = 64 x 40 ; Draw As = Image ; Tint = trang
+           Disabled: (de mac dinh)
+        +- [TextBlock] "ToggleLabel"   Text = "LOG" ; Font Size = 14 ; Center/Center ; Color = Cyan
+
+  Nut ToggleButton nam o goc TREN PHAI cua MAN HINH va chong len goc tren phai LogPanel khi bang hien
+  (Padding top = 56 cua PanelContent de noi dung log khong bi nut che).
+
+6.2  Hien / an
+  * Mac dinh bang AN khi Play: C++ goi SetPanelVisible(false) o NativeConstruct, nen trong Designer ban
+    co the de LogPanel o Visible de de chinh sua.
+  * Bam nut: C++ doi LogPanel giua Visible va Collapsed.
+  * Chi bam duoc khi con tro chuot dang HIEN. Trong game con tro bi an: dung phim tat bat/tat con tro CO SAN cua
+    du an (hoac mo bang huong dan wd_help, no bat con tro).
+
+6.3  Event Graph (tuy chon, doi chu tren nut)
+  "Event On Panel Visibility Changed" (bVisible):
+     1. Select (kieu Text): False = "LOG" ; True = "X"
+     2. Set Text (Target = ToggleLabel) <- Select.
+
+6.4  Class Defaults (chi chinh neu can)
+  Font Size 12 | Max Lines 400 | Color UE4 (0,0.85,1,1) | Color Python (0.75,1,0.75,1) | Color Python Error (1,0.3,0.3,1)
+  Luu y: UE 4.27 gop stderr vao cung pipe voi stdout, nen mau do cua [PY-ERR] dua tren tu khoa
+  (Traceback, Error, Exception, [X], loi...), khong phai stderr that su.
+
+
+=====================================================================================
+7. DAT ABridgeMode TRONG LEVEL VA CAU HINH
+=====================================================================================
+7.1  Dat actor
+  1. Mo level (OriginMap).
+  2. Content Browser -> "C++ Classes" -> thu muc "DroneTwin" -> keo "BridgeMode" vao viewport, dat GAN StartBase
+     (vai met ben canh). (Hoac cua so "Place Actors" -> tab "All Classes" -> tim "BridgeMode".)
+  3. Chi giu MOT actor ABridgeMode trong level (nhieu actor se cung bat phim F).
+  4. Chon actor trong World Outliner -> cau hinh o Details (7.2).
+  Neu khong gan StartBase, vung kich hoat va menu se lay vi tri cua CHINH ABridgeMode.
+
+7.2  Cau hinh Details (theo Category; ten hien thi cua UE tach tu ten bien, vi du bPlusMovesUp -> "Plus Moves Up")
+
+  Bridge|References
+    Start Base ............ bam o "Pick Actor From Scene" (hinh ong nho thuoc) -> click actor StartBase trong viewport,
+                            hoac chon trong danh sach xo xuong. Bo trong cung duoc: luc Play tu tim actor lop StartBase_C.
+    Drone Pawn ............ chon BP_DJINeo2 cua level (bo trong = tu tim ADronePawn dau tien).
+    Pilot Class Override .. de trong (BP_pilot ke thua ACharacter nen tu nhan ra). Hoac chon BP_pilot.
+
+  Bridge|Modes
+    Bat Relative Path ..... Bridge/start_bridge.bat  (mac dinh).
+    Modes ................. bam nut "Refresh Modes From Bat" (nut ngay trong Details). Ket qua dung la 4 muc, moi muc
+                            co Mode Index, Title, Executable = python, Arguments:
+                              1  ...  mavlink_to_unreal.py --demo --unreal 127.0.0.1:14560
+                              2  ...  mavlink_to_unreal.py --source auto --unreal 127.0.0.1:14560
+                              3  ...  mavlink_to_unreal.py --source udpin:0.0.0.0:14551 --no-control
+                              4  ...  mavlink_to_unreal.py --replay "%user_path%" --speed 1  (Needs Tlog Path = true)
+                            Neu ban sua start_bridge.bat, bam Refresh lai.
+    Auto Refresh On Construct  : TICK = tu doc lai .bat moi khi actor duoc dat/di chuyen (ghi de chinh tay).
+    Python Executable Override : de trong. Chi dien duong dan day du toi python.exe neu lenh "python" khong co trong PATH.
+    Tlog Path ............. DU PHONG cho mode 4 khi khong mo duoc hop thoai chon file cua Windows (vi du ban Shipping).
+                            Chon 1 tep .tlog co that.
+
+  Bridge|Trigger
+    Trigger Padding ....... 300 (cm; vung kich hoat = nua kich thuoc lon nhat cua StartBase + gia tri nay).
+    Show Prompt ........... TICK (hien "Nhan F de mo menu Bridge Mode").
+    Auto Close On Leave ... TICK (pilot di xa thi dong menu; tien trinh Python van chay).
+
+  Bridge|Menu
+    Menu Widget Class ..... WBP_BridgeMenu.       <- BAT BUOC, neu khong khong co menu.
+    Menu Draw Size ........ 1024 x 640  (khop Designer cua WBP_BridgeMenu).
+    Menu Scale ............ 0.25  -> kich thuoc that ~ 256 x 160 cm. Tang len 0.35 neu thay nho.
+    Menu Right Offset ..... 150  (cm, tu mep StartBase sang phai theo huong nhin cua pilot).
+    Menu Height Offset .... 150  (cm so voi tam StartBase).
+    Menu Slide Distance ... 120  (cm, quang truot cua hieu ung Fade-In/Out Right).
+    Menu Anim Duration .... 0.35 (giay).
+    Plus Moves Up ......... TICK : "+" di LEN, "-" di XUONG. Bo tick de dao.
+
+  Bridge|Verification
+    Init Timeout Seconds .. 12 (giai doan 1: cho goi MAVLink dau tien). Tang 15-20 cho Mode 2 neu SITL khoi dong cham.
+    Runtime Dropout Seconds 5  (giai doan 2: mat goi qua so giay nay => Error).
+
+  Bridge|Log
+    Log Widget Class ...... WBP_BridgeLog.        <- BAT BUOC, neu khong khong co bang log 2D.
+    Log Z Order ........... 3  (khong doi, de nam duoi cac HUD co Z > 3).
+    Max Log Lines ......... 500 (so dong luu trong actor; widget tu cat theo Max Lines cua no).
+
+  Chinh vi tri/kich thuoc menu nen lam LUC DANG PLAY (PIE): menu chi hien khi pilot dung gan va bam F. Sua gia tri
+  trong Details trong luc Play de thay ngay, roi nhap lai vao actor ngoai Play.
+
+
+=====================================================================================
+8. DOI Z-ORDER CUA wd_help LEN TREN 3  (Level Blueprint)
+=====================================================================================
+Ly do: bang log nam o Z = 3; wd_help hien duoc them o Z mac dinh 0 nen se bi bang log che.
+  1. Thanh cong cu cua Level Editor -> nut "Blueprints" -> "Open Level Blueprint".
+  2. Trong Event Graph tim chuoi Event BeginPlay: ... Create wd_help Widget -> Set Help Widget Ref ->
+     Add to Viewport -> Set Visibility.  (Node "Add to Viewport" co Target = Help Widget Ref.)
+  3. O node "Add to Viewport" dien o pin "ZOrder" (mac dinh 0) = 10 (bat ky gia tri > 3; 10 de du khoang trong).
+  4. Bam "Compile" roi dong cua so, Save level (Ctrl+S).
+Neu khong thay node, dung Ctrl+F trong Level Blueprint va tim "Add to Viewport".
+ADronePawn ve overlay (dong LINK/MODE/...) bang AddOnScreenDebugMessage nen luon nam tren cung, khong chiu
+anh huong cua Z-Order nay.
+
+
+=====================================================================================
+9. KIEM THU VA XU LY SU CO
+=====================================================================================
+9.1  Quy trinh thu
+  1. Play. Luc dau ban la Pilot. Di bo (I/K/J/L) toi gan StartBase: xuat hien dong "Nhan F de mo menu Bridge Mode".
+  2. Bam F: menu truot vao tu ben phai StartBase, mat huong ve ban.
+  3. Bam "-" / "+" (hang phim chinh hoac Numpad): thanh focus di chuyen qua 4 mode + thanh Dung.
+  4. Thu Mode 1 (Demo, khong can SITL): focus Mode 1 -> Enter. Banner "Dang khoi dong ...", icon vang; vai giay sau
+     "Mode 1 dang hoat dong", icon xanh la, cac Mode bi lam mo, thanh Dung van sang.
+  5. Mo bang log (nut LOG goc tren phai): thay [UE4] va [PY].
+  6. Tab sang drone: menu dong, tien trinh Python van chay, drone van bay demo.
+  7. Quay lai Pilot, mo menu, chon thanh Dung -> Enter: dung tien trinh. Chon thanh Dung -> Enter lan nua: dong menu.
+  8. KIEM TRA AN TOAN: trong luc menu mo, bam Enter nhieu lan: drone TUYET DOI khong duoc ARM.
+  9. Thu Mode 4: Windows hien hop thoai chon file; bam Huy => ve Idle, banner "Da huy chon tep log", KHONG loi.
+
+9.2  Su co thuong gap
+  Hien tuong                                   Nguyen nhan / cach xu ly
+  -------------------------------------------  -------------------------------------------------------------
+  Khong thay dong "Nhan F"                      Dang possess drone (Tab de ve Pilot); chua dung trong vung; tang Trigger Padding;
+                                               kiem tra chi co MOT ABridgeMode.
+  F khong mo menu                              Chua gan Menu Widget Class, hoac WBP khong ke thua UBridgeMenuWidget (xem Output Log).
+  Menu mo nhung danh sach mode trong           Chua gan Mode Item Class trong Class Defaults cua WBP_BridgeMenu; hoac Modes trong
+                                               (bam Refresh Modes From Bat).
+  Bao "wrong type" khi compile WBP             Ten dung nhung KIEU sai (vi du ModeListBox khong phai VerticalBox).
+  Chu thanh mode khong doi                     TitleText chua tick Is Variable hoac sai ten (phan biet HOA/thuong).
+  Hinh bo goc/hinh tron khong hien (trong)     M_UI_Shape chua dat Material Domain = User Interface va Blend Mode = Translucent;
+                                               hoac Image chua gan Material Instance; hoac Image Size = 0.
+  Hinh la chu nhat vuong goc / meo goc          Width, Height, Radius trong Material Instance khong khop kich thuoc that cua widget
+                                               (xem bang 3.4). Hinh tron can Width = Height va Radius = Width/2.
+  Ve hinh bi mau trang/xam khi doi mau          Dung "Set Color and Opacity" len Image dung Material: hay dung Get Dynamic Material +
+                                               Set Vector Parameter Value (muc 3.6).
+  Thanh mode nghieng sai huong / chu nghieng   Doi dau Shear X; Shear chi dat o "BarShape", khong dat o "ItemOverlay" hay "TitleText".
+  Bang log khong hien chu                      Chua gan Log Widget Class; LogScroll sai ten/kieu; bang dang an (bam nut LOG).
+  Nut LOG khong bam duoc                       Con tro chuot dang an. Dung phim tat bat/tat con tro co san, hoac mo wd_help.
+  Root cua WBP_BridgeLog chan chuot            Dat Root -> Visibility = Self Hit Test Invisible.
+  Tieng Viet trong log loi font                Doi font TextBlock (C++ dat font Regular mac dinh). Ma hoa da duoc ep UTF-8.
+  Loi "Khong chay duoc lenh 'python'"          Python chua trong PATH: dien Python Executable Override bang duong dan day du.
+  Mode 2 bao "Qua 12 s ma chua nhan duoc goi"  Mission Planner (SIMULATION) phai dang chay truoc; tang Init Timeout Seconds.
+  Mode 3 khong co du lieu                      Drone phai ket noi Mission Planner va MP chuyen tiep MAVLink toi UDP 14551.
+  Banner bao Loi, log co 'Press any key'       Tien trinh dung o dong nhac; kiem tra lenh trong Modes.
+
+9.3  Phim tat tong hop (khi menu mo)
+  F ............ mo/dong menu (khong ap dung khi dang giu Ctrl: Ctrl+F la bat/tat cot sang drone)
+  + / Numpad + . len (doi neu bo tick Plus Moves Up)
+  - / Numpad - . xuong
+  Enter ........ chon muc dang focus (Mode N hoac thanh Dung)
+  Luc menu dang mo, Enter KHONG ARM drone; ADronePawn bo qua phim ARM cho den khi menu dong va Enter duoc nha.
+
+// ========================== HET brmodebp.txt ===========================================

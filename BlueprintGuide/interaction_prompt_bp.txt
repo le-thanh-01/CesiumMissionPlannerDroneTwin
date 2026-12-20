@@ -1,0 +1,291 @@
+// [CLAUDE-GENERATED] =====================================================================
+// interaction_prompt_bp.txt - HUONG DAN DUNG WIDGET "INTERACTION PROMPT" (Nhan F)  - UE 4.27
+// File nay duoc tao boi Claude (Anthropic) theo yeu cau cua nhom DroneTwin.
+// Phuong an A: CHI BLUEPRINT, khong sua C++ / .Build.cs. Bo sung cho brmodebp.txt (dung chung
+// Material M_UI_Shape o muc 3 cua brmodebp.txt). File luu UTF-8: cac chuoi se go vao Editor
+// (co dau) nam trong dau nhay kep; phan con lai viet khong dau cho giong brmodebp.txt.
+// Chua duoc chay thu trong Editor: ten node co the khac nhe tuy ban 4.27, y nghia giu nguyen.
+// ========================================================================================
+
+TOM TAT
+-------
+Prompt "Nhan [F] de mo menu Bridge Mode" la mot Widget Blueprint thuong (KHONG co lop cha C++), duoc
+Level Blueprint tao luc BeginPlay va bat/tat bang mot timer. Level Blueprint TU TINH vung kich hoat
+bang dung cong thuc cua ABridgeMode (doc TriggerPadding, StartBase tu chinh actor ABridgeMode) nen
+prompt luon dong bo voi vung ma phim F thuc su mo duoc menu.
+
+  WBP_InteractionPrompt   - widget (muc 2-6)
+  MI_Prompt_Bg, MI_Prompt_Keycap - 2 Material Instance cua M_UI_Shape (muc 3)
+  Level Blueprint         - tao widget, timer, ham ShouldShowPrompt (muc 7)
+  ABridgeMode (Details)   - TAT "Show Prompt" de dong chu debug khong chong len widget (muc 8)
+
+Quy tac hien prompt (giong dieu kien C++ DrawPrompt + vung kich hoat):
+   HIEN  =  (dang possess BP_pilot)  VA  (pilot trong vung kich hoat)  VA  (menu Bridge dang DONG)
+   AN    =  moi truong hop con lai: Tab sang drone, menu dang mo, pilot di xa.
+
+
+=====================================================================================
+1. NHUNG GI DOC TU ABridgeMode (kiem tra de dam bao Blueprint doc duoc)
+=====================================================================================
+Tat ca da duoc khai bao trong BridgeMode.h (lan giao truoc), nen co the goi tu Level Blueprint tren
+tham chieu toi actor ABridgeMode:
+
+  Thanh phan C++                              Node Blueprint tren tham chieu BridgeMode
+  ------------------------------------------  ---------------------------------------------------
+  float TriggerPadding (EditAnywhere,         "Get Trigger Padding"
+    BlueprintReadOnly)                        (keo pin ra tu node BridgeMode, go "Trigger Padding")
+  AActor* StartBase (EditAnywhere,            "Get Start Base"
+    BlueprintReadWrite)                       (C++ tu dien neu de trong, luc BeginPlay cua ABridgeMode)
+  bool IsMenuOpen() (BlueprintPure)           "Is Menu Open"
+  bool bShowPrompt (BlueprintReadOnly)        chi chinh trong Details (muc 8), khong can doc
+
+Neu ban da sua header cuc bo khien mot thuoc tinh khong con BlueprintReadOnly (khong tim thay node
+"Get ..."), dung cach dong bo thu cong: tao bien float "TriggerPadding_Local" trong Level Blueprint, dat bang
+gia tri trong Details cua ABridgeMode, va nho cap nhat khi doi Trigger Padding.
+
+Cong thuc vung kich hoat cua C++ (ABridgeMode::GetAnchor / UpdatePilotAndZone), Blueprint lam lai y het:
+   Neu StartBase hop le :  Origin = tam bounds StartBase (Get Actor Bounds, Only Colliding Components = false)
+                           Radius = Max(Box Extent.X, Box Extent.Y) + TriggerPadding
+   Neu khong            :  Origin = vi tri actor ABridgeMode ; Radius = TriggerPadding
+   Trong vung  <=>  khoang cach NGANG (bo qua Z) giua pilot va Origin <= Radius
+
+
+=====================================================================================
+2. TAO WIDGET BLUEPRINT
+=====================================================================================
+  1. Content Browser -> nut xanh "Add New" -> User Interface -> Widget Blueprint.
+  2. Hop thoai "Pick Parent Class for User Widget": chon "User Widget" (lop cha MAC DINH).
+     Phuong an A khong dung lop cha C++, nen KHONG can Reparent / Class Settings -> Parent Class.
+  3. Dat ten: WBP_InteractionPrompt (goi y thu muc Content/UI/BridgeMode/).
+  4. Mo widget -> tab "Graph" -> nut "Class Defaults" tren thanh cong cu -> muc "Interaction":
+     "Is Focusable" = BO TICK (de widget khong bao gio nhan focus ban phim).
+  5. Tab "Designer": goc tren phai Designer, nut "Fill Screen" (mui ten xo xuong) -> chon "Custom",
+     Width = 1280, Height = 720 de xem truoc. Bam "Zoom to Fit".
+
+
+=====================================================================================
+3. HAI MATERIAL INSTANCE (dung M_UI_Shape da tao o brmodebp.txt muc 3)
+=====================================================================================
+Chuot phai M_UI_Shape -> "Create Material Instance". Mo tung instance, tick o vuong canh tham so can doi
+roi nhap gia tri (kich thuoc la PIXEL va phai bang kich thuoc widget):
+
+  Ten instance      Width Height Radius Thickness  FillColor                  BorderColor
+  ----------------  ----- ------ ------ ---------  -------------------------  ---------------------------
+  MI_Prompt_Bg       440    72     18     2        (0.03,0.08,0.13,0.88)      (0.00,0.90,1.00,1.00)
+  MI_Prompt_Keycap    44    44     10     2        (0.00,0.40,0.55,0.95)      (0.00,0.90,1.00,1.00)
+
+Neu chua tao M_UI_Shape: lam theo brmodebp.txt muc 3.1-3.3 truoc (Material Domain = User Interface,
+Blend Mode = Translucent).
+Cach dung trong widget: Image -> Details -> Appearance -> Brush -> "Image": chon Material Instance, roi dat
+"Image Size" X, Y = Width, Height cua bang tren.
+
+
+=====================================================================================
+4. CAY WIDGET (Designer), TEN CHINH XAC
+=====================================================================================
+  [CanvasPanel] "Root"                    Details -> Behavior -> Visibility = Self Hit Test Invisible
+   +- [Overlay] "PromptContainer"         <- Is Variable = TICK
+       |   Visibility = Hit Test Invisible   (ca cay con KHONG bao gio nhan chuot / hit-test)
+       |   Slot (Canvas): Anchors = Bottom Center (preset giua hang duoi) ; Alignment = (0.5, 1.0)
+       |                  Position X = 0 ; Position Y = -160 ; Size X = 440 ; Size Y = 72
+       |   Details -> Render Transform -> Transform -> Translation Y = 0 (animation se doi)
+       |   Details -> Appearance -> "Render Opacity" = 0  (mac dinh AN; C++ khong dieu khien widget nay)
+       +- [Image] "PromptBackground"       Slot: Fill/Fill ; Brush Image = MI_Prompt_Bg ; Image Size = 440 x 72
+       +- [HorizontalBox] "PromptRow"      Slot: Fill/Fill ; Padding = (24, 0, 24, 0)
+           +- [TextBlock] "PreText"        <- Is Variable = TICK ; Text = "Nhấn" ; Font Size = 18 ; Color = Chu thuong
+           |                                Slot: Vertical Alignment = Center ; Padding Right = 12 ; Size = Auto
+           +- [SizeBox] "KeycapBox"        Width Override = 44 ; Height Override = 44
+           |   |                            Slot: Vertical Alignment = Center ; Size = Auto
+           |   +- [Overlay] "KeycapOverlay"
+           |       +- [Image] "KeycapImage"   Brush Image = MI_Prompt_Keycap ; Image Size = 44 x 44 ; Slot Fill/Fill
+           |       +- [TextBlock] "KeyText"   <- Is Variable = TICK ; Text = "F" ; Font -> Typeface = Bold ; Size = 26
+           |                                   Justification = Center ; Slot: Horizontal/Vertical Alignment = Center
+           |                                   Color and Opacity = (0.80, 1.00, 1.00, 1.00)
+           +- [TextBlock] "PromptText"     <- Is Variable = TICK ; Text = "để mở menu Bridge Mode" ; Font Size = 18
+                                            Color = Chu thuong ; Slot: Vertical Alignment = Center ;
+                                            Padding Left = 12 ; Size = Fill
+
+Ghi chu kich thuoc: chieu rong 440 du cho chu "Nhan [F] de mo menu Bridge Mode" o font 18. Neu doi noi dung
+dai hon, tang Size X cua PromptContainer va Width cua MI_Prompt_Bg (+ Image Size) cho khop.
+
+Bang mau (R,G,B,A):  Cyan (0.00,0.90,1.00,1.00) ; Chu thuong (0.80,0.95,1.00,1.00).
+
+
+=====================================================================================
+5. EVENT GRAPH CUA WBP_InteractionPrompt
+=====================================================================================
+5.1  Bien
+  bShown   (Boolean, default = false)       Mo "My Blueprint" -> "+" Variable.
+
+5.2  Event Construct   (chuot phai trong Event Graph -> go "Event Construct")
+  1. Set Render Opacity  (Target = PromptContainer ; In Opacity = 0.0)
+  2. Set bShown = false
+  (Dam bao prompt AN ngay luc tao, dung voi gia tri trong Designer.)
+
+5.3  Ham "SetPromptText"   (My Blueprint -> "+" Function)
+  Input:  PreLabel (Text) , KeyLabel (Text) , MessageText (Text)
+  Noi dung:  Set Text (Target = PreText,    In Text = PreLabel)
+             Set Text (Target = KeyText,    In Text = KeyLabel)
+             Set Text (Target = PromptText, In Text = MessageText)
+  (Level Blueprint goi ham nay mot lan luc tao widget, muc 7.1. Co the goi lai de doi chu / doi phim.)
+
+5.4  Ham "SetPromptVisible"   (My Blueprint -> "+" Function)
+  Input:  bVisible (Boolean)
+  Noi dung:
+     1. Branch: Condition = (bVisible  ==  bShown)   dung node "Equal (Boolean)"
+          True  -> Return Node (khong lam gi: tranh phat lai animation moi lan timer chay)
+     2. Set bShown = bVisible
+     3. Stop Animation (Target = self ; In Animation = Anim_PromptIn)
+        Stop Animation (Target = self ; In Animation = Anim_PromptOut)
+     4. Branch: Condition = bVisible
+          True  -> Play Animation (Target = self ; In Animation = Anim_PromptIn ; Start at Time = 0 ;
+                                   Num Loops to Play = 1 ; Play Mode = Forward ; Playback Speed = 1)
+          False -> Play Animation (Target = self ; In Animation = Anim_PromptOut ; cung tham so nhu tren)
+
+
+=====================================================================================
+6. HAI WIDGET ANIMATION (fade + truot nhe)
+=====================================================================================
+Tao 2 animation rieng (cach nay chac chan co o 4.27, khong phu thuoc node dao chieu):
+Panel "Animations" o goc duoi ben trai Designer -> bam "+ Animation".
+
+6.1  Anim_PromptIn   (do dai 0.25 giay)
+  1. Chon animation, bam "+ Track" va chon widget "PromptContainer".
+  2. O hang PromptContainer bam "+" -> them "Render Opacity" va "Transform".
+  3. Render Opacity : moc 0.00s = 0.0 ; moc 0.25s = 1.0   (di chuyen con tro thoi gian, doi gia tri trong
+                      Details roi bam hinh thoi "Add Key" canh thuoc tinh, hoac go gia tri roi bam Add Key).
+  4. Transform -> Translation -> Y : moc 0.00s = 16 ; moc 0.25s = 0   (truot len 16 px).
+
+6.2  Anim_PromptOut   (do dai 0.20 giay)
+  1. Lam tuong tu tren PromptContainer.
+  2. Render Opacity : 0.00s = 1.0 ; 0.20s = 0.0
+  3. Translation Y  : 0.00s = 0   ; 0.20s = 8     (tut xuong nhe 8 px khi bien mat).
+
+Luu y: giu "Interpolation" mac dinh (Cubic) cho chuyen dong mem. Compile va Save widget.
+
+
+=====================================================================================
+7. LEVEL BLUEPRINT (bo sung, KHONG sua chuoi hien co)
+=====================================================================================
+Mo: thanh cong cu Level Editor -> nut "Blueprints" -> "Open Level Blueprint".
+Level Blueprint chi co MOT "Event BeginPlay" (da co: tao Pilot_ref, Drone_ref, wd_help...). Ta chen mot node
+Sequence de chen them nhanh moi ma khong dong vao chuoi cu:
+
+7.0  Chen node Sequence
+  1. Chuot phai khoang trong -> go "Sequence" -> them node.
+  2. Keo day exec dang noi tu "Event BeginPlay" sang node dau tien cua chuoi hien co: noi lai
+     Event BeginPlay -> Sequence (pin exec vao) ; "Then 0" -> node dau tien cu (nghia la chuoi cu giu nguyen).
+  3. "Then 1" -> chuoi moi (7.1). Sequence chay tuan tu, "Then 0" hoan tat TRUOC nen Pilot_ref da duoc gan.
+
+7.1  Nhanh "Then 1": tao widget, bat timer
+  A. Create Widget   (Class = WBP_InteractionPrompt ; Owning Player = "Get Player Controller" Player Index 0)
+  B. Pin Return Value -> chuot phai -> "Promote to Variable" -> dat ten  PromptWidget_ref
+  C. Add to Viewport (Target = PromptWidget_ref ; ZOrder = 5)          <- giai thich Z-Order o muc 9
+  D. Set Prompt Text (Target = PromptWidget_ref) :
+        Pre Label    = "Nhấn"
+        Key Label    = "F"
+        Message Text = "để mở menu Bridge Mode"
+  E. Set Timer by Event :
+        Event                        = keo pin do tu Custom Event "UpdateInteractionPrompt" (7.3) vao day
+        Time                         = 0.05      (20 lan/giay: du nhanh, rat re)
+        Looping                      = TICK
+        Initial Start Delay          = 0.3       (cho ABridgeMode chay xong BeginPlay va tu tim StartBase)
+        Initial Start Delay Random Deviation = 0
+
+7.2  Ham "ShouldShowPrompt"   (My Blueprint -> "+" Function ; Output: bShow (Boolean))
+  Bien cuc bo (Local Variables): AnchorOrigin (Vector) ; AnchorRadius (Float).
+  Tham chieu actor ABridgeMode: chon actor trong viewport/World Outliner, quay lai Level Blueprint,
+  chuot phai vao khoang trong cua graph -> "Create a Reference to BridgeMode" (ten co the kem so). Node nay
+  dung duoc o moi noi trong Level Blueprint. (Cach khac: "Get Actor Of Class" (Actor Class = BridgeMode)
+  -> "Cast To BridgeMode".)
+
+  Luong thuc hien (moi "Return" la mot Return Node co bShow):
+   1. PawnNow = Get Controlled Pawn ( Get Player Controller (Player Index 0) ).
+   2. Branch: Condition = Equal (Object) ( PawnNow , Pilot_ref ).
+        False -> Return bShow = false      <- dang possess ADronePawn (Tab sang drone) hoac pawn khac
+        (Pilot_ref la bien SAN CO cua Level Blueprint, duoc gan luc BeginPlay. Neu bien cua ban ten khac, thay
+         bang bien tuong ung, hoac dung "Cast To BP_pilot" tren PawnNow: Cast Failed -> Return false.)
+   3. Branch: Condition = Is Menu Open ( tham chieu BridgeMode ).
+        True  -> Return bShow = false      <- menu dang mo: an prompt ngay
+   4. Branch: Condition = Is Valid ( Get Start Base cua BridgeMode ).
+        True  ->  Get Actor Bounds ( Target = Start Base ; Only Colliding Components = KHONG tick )
+                    Origin      -> Set AnchorOrigin
+                    Box Extent  -> Break Vector -> Max (Float) ( X , Y ) -> Add ( Get Trigger Padding cua BridgeMode )
+                                   -> Set AnchorRadius
+        False ->  Set AnchorOrigin = Get Actor Location ( Target = BridgeMode )
+                  Set AnchorRadius = Get Trigger Padding ( cua BridgeMode )
+   5. Dist = Vector Length XY ( Subtract (Vector) ( Get Actor Location ( PawnNow ) , AnchorOrigin ) )
+   6. Return bShow = ( Dist  <=  AnchorRadius )           // node "<= (Float)"
+
+7.3  Custom Event "UpdateInteractionPrompt"   (chuot phai -> "Add Custom Event...")
+  1. ShouldShowPrompt  -> lay gia tri tra ve bShow
+  2. Is Valid ( PromptWidget_ref )  -> neu hop le:
+        Set Prompt Visible ( Target = PromptWidget_ref ; bVisible = bShow )
+  Nho keo delegate pin cua event nay noi vao pin "Event" cua node "Set Timer by Event" o 7.1 E.
+
+7.4  (Tuy chon) An ngay lap tuc khi doi sang Drone
+  Timer 0.05 giay da du nhanh (prompt an trong <= 50 ms). Neu muon an dung tai thoi diem Possess: trong chuoi
+  hien co cua action SwitchControl, sau node Possess (Drone_ref) them "Set Prompt Visible" (bVisible = false).
+  KHONG bat buoc.
+
+7.5  Compile va Save
+  Bam "Compile" tren thanh cong cu Level Blueprint, dong cua so, luu level (Ctrl+S).
+
+
+=====================================================================================
+8. TAT PROMPT DEBUG CUA C++ TREN ABridgeMode
+=====================================================================================
+Neu khong tat, dong chu cyan "Nhan F de mo menu Bridge Mode" (AddOnScreenDebugMessage) se hien CHONG len widget.
+  1. Chon actor ABridgeMode trong level (World Outliner).
+  2. Details -> category "Bridge|Trigger" -> "Show Prompt" = BO TICK.
+Tat "Show Prompt" chi tat dong chu debug; menu, phim F va vung kich hoat van hoat dong binh thuong.
+Giu nguyen "Trigger Padding" (mac dinh 300) hoac chinh tu do: Level Blueprint doc truc tiep gia tri nay nen
+prompt va menu luon dung chung mot vung.
+
+
+=====================================================================================
+9. Z-ORDER VA VISIBILITY (khong chan input, khong nam sau HUD chinh)
+=====================================================================================
+  Widget              Z-Order   Ghi chu
+  ------------------  --------  ------------------------------------------------------
+  Log 2D (WBP_BridgeLog)   3    do C++ AddToViewport(LogZOrder), khong doi
+  Interaction Prompt        5    Add to Viewport (ZOrder = 5): TREN log (>3), DUOI wd_help
+  wd_help                  10    doi o brmodebp.txt muc 8 (Level Blueprint, Add to Viewport -> ZOrder = 10)
+  Dong overlay trang thai drone   luon tren cung (AddOnScreenDebugMessage, khong theo Z-Order)
+
+Visibility (da dat o muc 4, kiem tra lai):
+  * Root ............... Self Hit Test Invisible
+  * PromptContainer .... Hit Test Invisible  (toan bo cay con khong nhan chuot)
+  * Widget KHONG goi Set Input Mode / Set Focus; Is Focusable da bo tick (muc 2).
+  => Prompt khong bao gio chan phim, chuot, tay cam hay thao tac cua bang log / wd_help.
+
+
+=====================================================================================
+10. KIEM THU
+=====================================================================================
+  1. Play. Luc dau la Pilot, o xa StartBase: KHONG co prompt.
+  2. Di bo (I/K/J/L) vao vung gan StartBase: prompt "Nhấn [F] để mở menu Bridge Mode" hien (mo dan, truot len).
+  3. Bam F: menu Bridge mo -> prompt TU DONG AN (Is Menu Open).
+  4. Dong menu (F, hoac thanh Dung -> Enter) khi van o trong vung: prompt hien lai.
+  5. Di ra xa vung: prompt an. Quay lai: hien lai.
+  6. Dung trong vung, bam Tab sang drone: prompt an (trong ~50 ms) vi khong con possess BP_pilot. Tab ve Pilot: hien lai.
+  7. Kiem tra KHONG con dong chu debug cyan o giua man hinh (Show Prompt da tat).
+  8. Doi Trigger Padding trong Details luc Play (vi du 300 -> 800): vung hien prompt thay doi theo, va phim F
+     cung mo menu o cung khoang cach (dong bo vi cung cong thuc).
+
+  Su co thuong gap
+  -----------------------------------------------  --------------------------------------------------
+  Prompt khong bao gio hien                          Timer chua chay (kiem tra Sequence -> Then 1 duoc noi); PromptWidget_ref
+                                                     chua Promote; Pilot_ref sai bien; BridgeMode reference tro actor khac.
+  Prompt hien o ca khi dung xa                       Sai cong thuc muc 7.2 buoc 5-6 (dung Vector Length XY, so sanh <= Radius);
+                                                     hoac Box Extent chua duoc cong TriggerPadding.
+  Prompt hien nhung F khong mo menu                  Vung lech: dam bao dung "Get Actor Bounds" cua CHINH Start Base (khong
+                                                     phai actor khac) va Only Colliding Components khong tick.
+  Prompt hien chong len chu debug cyan                Show Prompt tren ABridgeMode chua bo tick (muc 8).
+  Prompt nhap nhay / phat lai animation lien tuc      Thieu buoc 1 cua SetPromptVisible (so sanh bVisible voi bShown).
+  Prompt nam duoi bang log hoac wd_help               Kiem tra ZOrder trong Add to Viewport (5) va cua wd_help (10).
+  Hinh nen/keycap khong hien                          Image chua gan Material Instance hoac Image Size = 0; M_UI_Shape chua
+                                                     Material Domain = User Interface + Blend Mode = Translucent.
+  Hinh nen bi meo goc                                 Width/Height trong MI_Prompt_* khong bang kich thuoc widget (muc 3).
+
+// ========================== HET interaction_prompt_bp.txt ===============================

@@ -35,5 +35,26 @@ public class DroneTwin : ModuleRules
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });
+
+		// [CLAUDE-GENERATED] BEGIN: module can cho ABridgeMode (BridgeMode.h/.cpp) ----------------
+		// O DAU : cuoi constructor cua module DroneTwin.
+		// VI SAO: UMG/Slate/SlateCore cho UUserWidget, UWidgetComponent (menu 3D) va FSlateApplication
+		//   (focus sau hop thoai chon file). Cac header cua ABridgeMode include UUserWidget nen UMG phai
+		//   la Public dependency.
+		PublicDependencyModuleNames.AddRange(new string[] { "UMG", "Slate", "SlateCore" });
+
+		// DesktopPlatform (hop thoai chon file .tlog cua he dieu hanh) la module Developer: chi co khi
+		// build co cong cu phat trien (Editor, Development). Voi Shipping/Test thi khong co => ABridgeMode
+		// tu roi ve duong dan TlogPath khai bao trong Details. Macro duoc kiem tra trong BridgeMode.cpp.
+		if (Target.bBuildDeveloperTools)
+		{
+			PrivateDependencyModuleNames.Add("DesktopPlatform");
+			PublicDefinitions.Add("BRIDGEMODE_HAS_DESKTOP_PLATFORM=1");
+		}
+		else
+		{
+			PublicDefinitions.Add("BRIDGEMODE_HAS_DESKTOP_PLATFORM=0");
+		}
+		// [CLAUDE-GENERATED] END -------------------------------------------------------------------
 	}
 }

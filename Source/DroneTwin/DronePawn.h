@@ -193,6 +193,8 @@ public:
 		float MaxPropSpinDegPerSec = 4000.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning")
 		float AltitudeOffset = -16.04f;
+	UFUNCTION(BlueprintSetter, Category = "Tuning")
+		void SetAltitudeOffset(float NewOffset);
 	// PWM (us) ung voi 0% va 100% toc do canh quat
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tuning")
 		float MotorPwmMin = 1000.f;
@@ -266,6 +268,26 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Control")
 	float MouseSensitivity = 1.5f;
 
+	// [CLAUDE-GENERATED] BEGIN: ho tro cho ABridgeMode (BridgeMode.h/.cpp) ---------------------
+	// O DAU : cuoi phan public cua ADronePawn.
+	// VI SAO: ABridgeMode (menu chon mode Bridge trong luc Play) can
+	//   (1) biet goi UDP STATE da toi chua de xac minh mode khoi dong thanh cong (2 giai doan),
+	//   (2) dat lai trang thai lien ket khi doi mode (Seq cua bridge moi bat dau tu 0),
+	//   (3) chan phim ARM trong luc menu 3D mo: nhanh "remote" cua PollInput doc Enter truc tiep tu
+	//       PlayerController (IsInputKeyDown) nen bConsumeInput cua input component KHONG chan duoc.
+	/** So goi STATE hop le (dung kich thuoc + magic) da nhan, dem TRUOC bo loc Seq. Chi tang, khong reset. */
+	uint32 GetValidPacketCount() const;
+
+	/** So giay ke tu goi hop le gan nhat. Tra ve 1e9 neu chua nhan goi nao (hoac sau ResetLinkState). */
+	double GetSecondsSinceLastPacket() const;
+
+	/** Xoa trang thai Seq / lien ket de bridge moi khong bi bo loc Seq loai nham. */
+	void ResetLinkState();
+
+	/** true: PollInput bo qua phim ARM (Enter, Start tay cam) trong nhanh remote (dang dieu khien Pilot). */
+	void SetRemoteArmKeyBlocked(bool bBlocked);
+	// [CLAUDE-GENERATED] END: ho tro cho ABridgeMode -----------------------------------------
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -301,6 +323,12 @@ private:
 	bool bHasPacket = false;
 	uint32 LastSeq = 0;
 	double LastPacketTime = 0.0;
+
+	// [CLAUDE-GENERATED] BEGIN: bien phuc vu ABridgeMode (xem GetValidPacketCount... o tren) -----
+	uint32 ValidPacketCount = 0;        // bao ve boi StateMutex
+	double LastValidPacketTime = 0.0;   // bao ve boi StateMutex
+	bool bRemoteArmKeyBlocked = false;  // chi doc/ghi tren game thread
+	// [CLAUDE-GENERATED] END -----------------------------------------------------------------
 
 	float PropAngle = 0.f;
 
