@@ -55,6 +55,7 @@ public class DroneTwin : ModuleRules
 		{
 			PublicDefinitions.Add("BRIDGEMODE_HAS_DESKTOP_PLATFORM=0");
 		}
-		// [CLAUDE-GENERATED] END -------------------------------------------------------------------
-	}
+        // [CLAUDE-GENERATED] END -------------------------------------------------------------------
+        PrivateDependencyModuleNames.Add("AssetRegistry");
+    }
 }

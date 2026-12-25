@@ -43,16 +43,18 @@ echo.
 echo  Chọn chế độ:
 echo    [1] Demo bay vòng tròn quanh Bách Khoa (không cần Mission Planner - dùng để kiểm tra Unreal Engine)
 echo    [2] Kết nối SITL thật  (Mission Planner phải đang chạy SIMULATION)
-echo	[3] Kết nối drone thật (đảm bảo kết nối telemetry giữa drone và Mission Planner đã được thiết lập)
-echo    [4] Chạy file log
-echo    [5] Thoát
+echo    [3] Kết nối drone thật (đảm bảo kết nối telemetry giữa drone và Mission Planner đã được thiết lập)
+echo    [4] Khởi động cầu nối cho SwampDrone
+echo    [5] Chạy file log
+echo    [6] Thoát
 echo.
-set /p MODE="  Nhập 1, 2, 3, 4 hoặc 5: "
+set /p MODE="  Nhập số từ 1-6: "
 
 if "%MODE%"=="1" goto DEMO
 if "%MODE%"=="2" goto SITL
 if "%MODE%"=="3" goto REAL
-if "%MODE%"=="4" goto LOG
+if "%MODE%"=="4" goto SWAMPPORT
+if "%MODE%"=="5" goto LOG
 goto :eof
 
 :SITL
@@ -69,6 +71,25 @@ goto END_SELECT
 echo.
 python mavlink_to_unreal.py --demo --unreal 127.0.0.1:14560
 goto END_SELECT
+
+:SWAMPPORT
+echo.
+echo [Lưu ý] Mỗi cửa sổ lệnh chỉ kết nối và giám sát 1 cổng cho swampdrone, nếu cần mở nhiều cổng, hãy chạy thêm các cửa sổ mới.
+set "S_PORT="
+set /p "S_PORT=  Nhập cổng (14570 - 14580): "
+
+if not defined S_PORT goto INVALID_SWAMP_PORT
+echo(%S_PORT%| findstr /r "^[0-9][0-9]*$" >nul
+if errorlevel 1 goto INVALID_SWAMP_PORT
+if %S_PORT% lss 14570 goto INVALID_SWAMP_PORT
+if %S_PORT% gtr 14580 goto INVALID_SWAMP_PORT
+
+python mavlink_to_unreal.py --unreal 127.0.0.1:%S_PORT% --no-control
+goto END_SELECT
+
+:INVALID_SWAMP_PORT
+echo Cổng được chọn không hợp lệ. Vui lòng nhập lại.
+goto SWAMPPORT
 
 :LOG
 echo.
