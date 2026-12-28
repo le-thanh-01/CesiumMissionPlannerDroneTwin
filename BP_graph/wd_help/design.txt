@@ -5,7 +5,7 @@ Begin Object Class=/Script/UMG.CanvasPanel Name="CanvasPanel_0"
    End Object
    Begin Object Name="CanvasPanelSlot_0"
       LayoutData=(Offsets=(Left=-288.288300,Top=-270.270264,Right=-288.288208,Bottom=-216.216187),Anchors=(Minimum=(X=0.150000,Y=0.250000),Maximum=(X=0.850000,Y=0.800000)))
-      ZOrder=4
+      ZOrder=10
       Parent=CanvasPanel'"CanvasPanel_0"'
       Content=Border'"Help_panel"'
    End Object
@@ -17,9 +17,8 @@ Begin Object Class=/Script/UMG.CanvasPanel Name="CanvasPanel_0"
    End Object
    Slots(0)=CanvasPanelSlot'"CanvasPanelSlot_0"'
    Slots(1)=CanvasPanelSlot'"CanvasPanelSlot_1"'
-   bExpandedInDesigner=True
 End Object
-Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0"
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_1"
    WidgetName="CanvasPanel_0"
 End Object
 Begin Object Class=/Script/UMG.Border Name="Help_panel"
@@ -86,7 +85,6 @@ Begin Object Class=/Script/UMG.SizeBox Name="Control_help"
    Slots(0)=SizeBoxSlot'"SizeBoxSlot_0"'
    bIsVariable=True
    bHiddenInDesigner=True
-   bExpandedInDesigner=True
    Clipping=ClipToBounds
    DisplayLabel="Control_help"
 End Object
@@ -216,6 +214,7 @@ Begin Object Class=/Script/UMG.VerticalBox Name="KeyboardPanel"
    Slots(11)=VerticalBoxSlot'"VerticalBoxSlot_12"'
    Slots(12)=VerticalBoxSlot'"VerticalBoxSlot_10"'
    bIsVariable=True
+   bExpandedInDesigner=True
    DisplayLabel="KeyboardPanel"
 End Object
 Begin Object Class=/Script/UMG.TextBlock Name="TextBlock_1"
@@ -228,7 +227,7 @@ Begin Object Class=/Script/UMG.TextBlock Name="TextBlock_2"
    DisplayLabel="TextBlock_2"
 End Object
 Begin Object Class=/Script/UMG.TextBlock Name="TextBlock_436"
-   Text=NSLOCTEXT("[507447964E2A014702E5E9BC1FD5D5CC]", "C04721694989DD6EF5BD95A834575959", "Enter để Arm, Phím Cách để Disarm")
+   Text=NSLOCTEXT("[507447964E2A014702E5E9BC1FD5D5CC]", "C04721694989DD6EF5BD95A834575959", "Enter để Arm, Backspace để Disarm")
 End Object
 Begin Object Class=/Script/UMG.TextBlock Name="TextBlock"
    Text=NSLOCTEXT("[507447964E2A014702E5E9BC1FD5D5CC]", "0C29B78F4A0199465FD585ABCE42B535", "W - S: Throttle")
@@ -469,6 +468,8 @@ Begin Object Class=/Script/UMG.ScrollBox Name="ScrollBox_65"
    End Object
    Begin Object Class=/Script/UMG.ScrollBoxSlot Name="ScrollBoxSlot_1"
    End Object
+   Begin Object Class=/Script/UMG.ScrollBoxSlot Name="ScrollBoxSlot_2"
+   End Object
    Begin Object Class=/Script/UMG.ScrollBoxSlot Name="ScrollBoxSlot_3"
    End Object
    Begin Object Name="ScrollBoxSlot_0"
@@ -479,6 +480,10 @@ Begin Object Class=/Script/UMG.ScrollBox Name="ScrollBox_65"
       Parent=ScrollBox'"ScrollBox_65"'
       Content=HorizontalBox'"HorizontalBox"'
    End Object
+   Begin Object Name="ScrollBoxSlot_2"
+      Parent=ScrollBox'"ScrollBox_65"'
+      Content=HorizontalBox'"HorizontalBox_1"'
+   End Object
    Begin Object Name="ScrollBoxSlot_3"
       Padding=(Top=30.000000,Bottom=30.000000)
       Parent=ScrollBox'"ScrollBox_65"'
@@ -486,7 +491,8 @@ Begin Object Class=/Script/UMG.ScrollBox Name="ScrollBox_65"
    End Object
    Slots(0)=ScrollBoxSlot'"ScrollBoxSlot_0"'
    Slots(1)=ScrollBoxSlot'"ScrollBoxSlot_1"'
-   Slots(2)=ScrollBoxSlot'"ScrollBoxSlot_3"'
+   Slots(2)=ScrollBoxSlot'"ScrollBoxSlot_2"'
+   Slots(3)=ScrollBoxSlot'"ScrollBoxSlot_3"'
    bExpandedInDesigner=True
    Visibility=SelfHitTestInvisible
 End Object
@@ -502,17 +508,19 @@ Begin Object Class=/Script/UMG.HorizontalBox Name="HorizontalBox_222"
       Content=TextBlock'"Static_pill_show_text"'
    End Object
    Begin Object Name="HorizontalBoxSlot_4"
+      Size=(SizeRule=Fill)
       Parent=HorizontalBox'"HorizontalBox_222"'
       Content=Spacer'"Spacer_102"'
    End Object
    Begin Object Name="HorizontalBoxSlot_2"
-      Size=(Value=0.500000,SizeRule=Fill)
+      Size=(Value=0.500000)
       Parent=HorizontalBox'"HorizontalBox_222"'
       Content=Button'"StaticPillShow"'
    End Object
    Slots(0)=HorizontalBoxSlot'"HorizontalBoxSlot_1"'
    Slots(1)=HorizontalBoxSlot'"HorizontalBoxSlot_4"'
    Slots(2)=HorizontalBoxSlot'"HorizontalBoxSlot_2"'
+   bExpandedInDesigner=True
 End Object
 Begin Object Class=/Script/UMG.TextBlock Name="Static_pill_show_text"
    Text=NSLOCTEXT("[507447964E2A014702E5E9BC1FD5D5CC]", "CA0A17E44E24AF11CE7CA2B3C8C51320", "Bật cột sáng tĩnh")
@@ -525,11 +533,13 @@ Begin Object Class=/Script/UMG.Button Name="StaticPillShow"
    Begin Object Class=/Script/UMG.ButtonSlot Name="ButtonSlot_0"
    End Object
    Begin Object Name="ButtonSlot_0"
+      Padding=(Left=50.000000,Right=50.000000)
       Parent=Button'"StaticPillShow"'
       Content=TextBlock'"PillShowState"'
    End Object
    IsFocusable=False
    Slots(0)=ButtonSlot'"ButtonSlot_0"'
+   bExpandedInDesigner=True
    DisplayLabel="StaticPillShow"
 End Object
 Begin Object Class=/Script/UMG.TextBlock Name="PillShowState"
@@ -546,26 +556,26 @@ Begin Object Class=/Script/UMG.HorizontalBox Name="HorizontalBox"
    End Object
    Begin Object Name="HorizontalBoxSlot_1"
       Parent=HorizontalBox'"HorizontalBox"'
-      Content=TextBlock'"Static_pill_show_text_1"'
+      Content=TextBlock'"Respawn_text_1"'
    End Object
    Begin Object Name="HorizontalBoxSlot_4"
+      Size=(SizeRule=Fill)
       Parent=HorizontalBox'"HorizontalBox"'
       Content=Spacer'"Spacer"'
    End Object
    Begin Object Name="HorizontalBoxSlot_2"
-      Size=(Value=0.500000,SizeRule=Fill)
+      Size=(Value=0.500000)
       Parent=HorizontalBox'"HorizontalBox"'
       Content=Button'"DroneNavigate"'
    End Object
    Slots(0)=HorizontalBoxSlot'"HorizontalBoxSlot_1"'
    Slots(1)=HorizontalBoxSlot'"HorizontalBoxSlot_4"'
    Slots(2)=HorizontalBoxSlot'"HorizontalBoxSlot_2"'
-   bExpandedInDesigner=True
 End Object
-Begin Object Class=/Script/UMG.TextBlock Name="Static_pill_show_text_1"
+Begin Object Class=/Script/UMG.TextBlock Name="Respawn_text_1"
    Text=NSLOCTEXT("[507447964E2A014702E5E9BC1FD5D5CC]", "405683C34D8679C841095FA75071753D", "Respawn pilot")
    Margin=(Top=5.000000)
-   DisplayLabel="Static_pill_show_text_1"
+   DisplayLabel="Respawn_text_1"
 End Object
 Begin Object Class=/Script/UMG.Spacer Name="Spacer"
    Size=(X=785.102051,Y=1.000000)
@@ -574,6 +584,7 @@ Begin Object Class=/Script/UMG.Button Name="DroneNavigate"
    Begin Object Class=/Script/UMG.ButtonSlot Name="ButtonSlot_0"
    End Object
    Begin Object Name="ButtonSlot_0"
+      Padding=(Left=10.000000,Right=10.000000)
       Parent=Button'"DroneNavigate"'
       Content=TextBlock'"TextBlock_24"'
    End Object
@@ -585,6 +596,75 @@ End Object
 Begin Object Class=/Script/UMG.TextBlock Name="TextBlock_24"
    Text=NSLOCTEXT("[507447964E2A014702E5E9BC1FD5D5CC]", "DE76498B49B89E991C5BA39ABE373793", "Respawn")
 End Object
+Begin Object Class=/Script/UMG.HorizontalBox Name="HorizontalBox_1"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_1"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_4"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_0"
+   End Object
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_2"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_1"
+      Parent=HorizontalBox'"HorizontalBox_1"'
+      Content=TextBlock'"Altitudeoffset_Text"'
+   End Object
+   Begin Object Name="HorizontalBoxSlot_4"
+      Size=(SizeRule=Fill)
+      Parent=HorizontalBox'"HorizontalBox_1"'
+      Content=Spacer'"Spacer_1"'
+   End Object
+   Begin Object Name="HorizontalBoxSlot_0"
+      Padding=(Left=2.000000,Top=4.000000,Right=10.000000,Bottom=4.000000)
+      Size=(SizeRule=Fill)
+      Parent=HorizontalBox'"HorizontalBox_1"'
+      Content=SpinBox'"atloffsetinput"'
+   End Object
+   Begin Object Name="HorizontalBoxSlot_2"
+      Size=(Value=0.500000)
+      Parent=HorizontalBox'"HorizontalBox_1"'
+      Content=Button'"setaltoffset"'
+   End Object
+   Slots(0)=HorizontalBoxSlot'"HorizontalBoxSlot_1"'
+   Slots(1)=HorizontalBoxSlot'"HorizontalBoxSlot_4"'
+   Slots(2)=HorizontalBoxSlot'"HorizontalBoxSlot_0"'
+   Slots(3)=HorizontalBoxSlot'"HorizontalBoxSlot_2"'
+   bExpandedInDesigner=True
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="Altitudeoffset_Text"
+   Text=NSLOCTEXT("[507447964E2A014702E5E9BC1FD5D5CC]", "926B5C354303046FCEADE48EF46F6687", "Độ cao mặt đất so với mực nước biển")
+   Margin=(Top=5.000000)
+   DisplayLabel="Altitudeoffset_Text"
+End Object
+Begin Object Class=/Script/UMG.Spacer Name="Spacer_1"
+   Size=(X=785.102051,Y=1.000000)
+End Object
+Begin Object Class=/Script/UMG.SpinBox Name="atloffsetinput"
+   bOverride_MinValue=True
+   bOverride_MaxValue=True
+   bOverride_MinSliderValue=True
+   bOverride_MaxSliderValue=True
+   MinValue=-1000.000000
+   MaxValue=1000.000000
+   MaxSliderValue=1000.000000
+   DisplayLabel="atloffsetinput"
+End Object
+Begin Object Class=/Script/UMG.Button Name="setaltoffset"
+   Begin Object Class=/Script/UMG.ButtonSlot Name="ButtonSlot_0"
+   End Object
+   Begin Object Name="ButtonSlot_0"
+      Padding=(Left=10.000000,Right=10.000000)
+      Parent=Button'"setaltoffset"'
+      Content=TextBlock'"TextBlock_27"'
+   End Object
+   IsFocusable=False
+   Slots(0)=ButtonSlot'"ButtonSlot_0"'
+   bExpandedInDesigner=True
+   DisplayLabel="setaltoffset"
+End Object
+Begin Object Class=/Script/UMG.TextBlock Name="TextBlock_27"
+   Text=NSLOCTEXT("[507447964E2A014702E5E9BC1FD5D5CC]", "BC07A79B47E335A82EF7B1BA52FA5D24", "Thiết lập")
+End Object
 Begin Object Class=/Script/UMG.Button Name="RefreshHideData"
    Begin Object Class=/Script/UMG.ButtonSlot Name="ButtonSlot_0"
    End Object
@@ -594,7 +674,6 @@ Begin Object Class=/Script/UMG.Button Name="RefreshHideData"
    End Object
    IsFocusable=False
    Slots(0)=ButtonSlot'"ButtonSlot_0"'
-   bExpandedInDesigner=True
    DisplayLabel="RefreshHideData"
 End Object
 Begin Object Class=/Script/UMG.TextBlock Name="TextBlock_26"

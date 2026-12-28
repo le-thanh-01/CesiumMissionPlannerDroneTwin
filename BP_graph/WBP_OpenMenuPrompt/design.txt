@@ -10,13 +10,19 @@ Begin Object Class=/Script/UMG.CanvasPanel Name="Root"
    Visibility=HitTestInvisible
    DisplayLabel="Root"
 End Object
-Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_0"
+Begin Object Class=/Script/UMGEditor.WidgetSlotPair Name="WidgetSlotPair_2"
    WidgetName="Root"
 End Object
 Begin Object Class=/Script/UMG.Overlay Name="PromptContainer"
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   End Object
    Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
    End Object
-   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
+   Begin Object Name="OverlaySlot_0"
+      HorizontalAlignment=HAlign_Fill
+      VerticalAlignment=VAlign_Fill
+      Parent=Overlay'"PromptContainer"'
+      Content=Image'"PromptBackground"'
    End Object
    Begin Object Name="OverlaySlot_1"
       Padding=(Left=24.000000,Right=24.000000)
@@ -24,12 +30,6 @@ Begin Object Class=/Script/UMG.Overlay Name="PromptContainer"
       VerticalAlignment=VAlign_Fill
       Parent=Overlay'"PromptContainer"'
       Content=HorizontalBox'"PromptRow"'
-   End Object
-   Begin Object Name="OverlaySlot_0"
-      HorizontalAlignment=HAlign_Fill
-      VerticalAlignment=VAlign_Fill
-      Parent=Overlay'"PromptContainer"'
-      Content=Image'"PromptBackground"'
    End Object
    Slots(0)=OverlaySlot'"OverlaySlot_0"'
    Slots(1)=OverlaySlot'"OverlaySlot_1"'
@@ -43,11 +43,22 @@ Begin Object Class=/Script/UMG.Image Name="PromptBackground"
    DisplayLabel="PromptBackground"
 End Object
 Begin Object Class=/Script/UMG.HorizontalBox Name="PromptRow"
-   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_2"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_0"
    End Object
    Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_1"
    End Object
-   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_0"
+   Begin Object Class=/Script/UMG.HorizontalBoxSlot Name="HorizontalBoxSlot_2"
+   End Object
+   Begin Object Name="HorizontalBoxSlot_0"
+      Padding=(Right=12.000000)
+      VerticalAlignment=VAlign_Center
+      Parent=HorizontalBox'"PromptRow"'
+      Content=TextBlock'"PreText"'
+   End Object
+   Begin Object Name="HorizontalBoxSlot_1"
+      VerticalAlignment=VAlign_Center
+      Parent=HorizontalBox'"PromptRow"'
+      Content=SizeBox'"KeycapBox"'
    End Object
    Begin Object Name="HorizontalBoxSlot_2"
       Padding=(Left=12.000000)
@@ -56,17 +67,6 @@ Begin Object Class=/Script/UMG.HorizontalBox Name="PromptRow"
       VerticalAlignment=VAlign_Center
       Parent=HorizontalBox'"PromptRow"'
       Content=TextBlock'"PromptText"'
-   End Object
-   Begin Object Name="HorizontalBoxSlot_1"
-      VerticalAlignment=VAlign_Center
-      Parent=HorizontalBox'"PromptRow"'
-      Content=SizeBox'"KeycapBox"'
-   End Object
-   Begin Object Name="HorizontalBoxSlot_0"
-      Padding=(Right=12.000000)
-      VerticalAlignment=VAlign_Center
-      Parent=HorizontalBox'"PromptRow"'
-      Content=TextBlock'"PreText"'
    End Object
    Slots(0)=HorizontalBoxSlot'"HorizontalBoxSlot_0"'
    Slots(1)=HorizontalBoxSlot'"HorizontalBoxSlot_1"'
@@ -97,21 +97,21 @@ Begin Object Class=/Script/UMG.SizeBox Name="KeycapBox"
    DisplayLabel="KeycapBox"
 End Object
 Begin Object Class=/Script/UMG.Overlay Name="KeycapOverlay"
-   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
-   End Object
    Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_0"
    End Object
-   Begin Object Name="OverlaySlot_1"
-      HorizontalAlignment=HAlign_Center
-      VerticalAlignment=VAlign_Center
-      Parent=Overlay'"KeycapOverlay"'
-      Content=TextBlock'"KeyText"'
+   Begin Object Class=/Script/UMG.OverlaySlot Name="OverlaySlot_1"
    End Object
    Begin Object Name="OverlaySlot_0"
       HorizontalAlignment=HAlign_Fill
       VerticalAlignment=VAlign_Fill
       Parent=Overlay'"KeycapOverlay"'
       Content=Image'"KeycapImage"'
+   End Object
+   Begin Object Name="OverlaySlot_1"
+      HorizontalAlignment=HAlign_Center
+      VerticalAlignment=VAlign_Center
+      Parent=Overlay'"KeycapOverlay"'
+      Content=TextBlock'"KeyText"'
    End Object
    Slots(0)=OverlaySlot'"OverlaySlot_0"'
    Slots(1)=OverlaySlot'"OverlaySlot_1"'

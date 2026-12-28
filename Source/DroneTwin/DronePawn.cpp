@@ -649,7 +649,7 @@ void ADronePawn::DrawOverlay()
 		FString::Printf(TEXT("THR %.2f  |  ROLL %+.2f  PITCH %+.2f  YAW %+.2f"),
 			StickThrottle, StickRoll, StickPitch, StickYaw));
 
-	GEngine->AddOnScreenDebugMessage(999, 0.f, FColor::Black, "Shift + / or Left Stick Click to help");
+	GEngine->AddOnScreenDebugMessage(999, 0.f, FColor::Black, "Shift + / or Left Stick Click to help. F1 to restart tutorial.");
 
 }
 
